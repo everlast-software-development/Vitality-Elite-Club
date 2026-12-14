@@ -1,0 +1,68 @@
+import Image from "next/image";
+
+type Props = {
+  /** Path under /public. When missing, an art-directed placeholder is shown. */
+  src?: string;
+  alt: string;
+  /** Description of the intended photograph, shown in the placeholder. */
+  shot: string;
+  tone?: "light" | "mid" | "dark";
+  sizes?: string;
+  priority?: boolean;
+  className?: string;
+  /** Adds the slow zoom on parent hover (parent needs the `group` class). */
+  zoom?: boolean;
+  /** Where the placeholder caption sits; use "top" behind overlaid text. */
+  caption?: "bottom" | "top";
+};
+
+const tones = {
+  light: "bg-[linear-gradient(160deg,#e2d9cb_0%,#cfc2ae_100%)] text-charcoal/50",
+  mid: "bg-[linear-gradient(160deg,#c9bead_0%,#a89a86_100%)] text-white/70",
+  dark: "bg-[linear-gradient(160deg,#4a4b42_0%,#2c2d28_100%)] text-white/50",
+};
+
+export function Photo({
+  src,
+  alt,
+  shot,
+  tone = "light",
+  sizes = "100vw",
+  priority,
+  className = "",
+  zoom,
+  caption = "bottom",
+}: Props) {
+  return (
+    <div className={`img-reveal relative overflow-hidden ${className}`}>
+      <div
+        className={`absolute inset-0 transition-transform duration-[1600ms] ease-[cubic-bezier(.2,.6,.2,1)] ${
+          zoom ? "group-hover:scale-[1.04]" : ""
+        }`}
+      >
+        {src ? (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            preload={priority}
+            className="object-cover"
+          />
+        ) : (
+          <div
+            role="img"
+            aria-label={alt}
+            className={`grain flex h-full w-full p-5 ${
+              caption === "top" ? "items-start justify-end pt-36 md:p-10 md:pt-40" : "items-end"
+            } ${tones[tone]}`}
+          >
+            <span className="max-w-[26ch] text-[10px] uppercase leading-relaxed tracking-[0.2em]">
+              Photography · {shot}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
