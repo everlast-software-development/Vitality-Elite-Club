@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mainNav, site } from "@/data/site";
-import { treatmentCategories } from "@/data/treatments";
-import { Photo } from "./Photo";
+import { treatmentCategories, treatmentHref } from "@/data/treatments";
 import { Logo } from "./ui";
 
 type Props = {
@@ -22,12 +21,17 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
   const megaButton = useRef<HTMLButtonElement>(null);
 
   const [hidden, setHidden] = useState(false);
+  // Phones: the floating Book button waits until the visitor is past the first screen,
+  // and steps aside once the footer (which has its own booking links) comes into view.
+  const [barVisible, setBarVisible] = useState(false);
 
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
+      const footerTop = document.querySelector("footer")?.getBoundingClientRect().top ?? Infinity;
+      setBarVisible(y > window.innerHeight * (overlay ? 0.6 : 0.25) && footerTop > window.innerHeight - 24);
       // Tuck the header away while reading down the page; bring it back on any scroll up.
       if (Math.abs(y - lastY) > 6) {
         setHidden(y > lastY && y > 240);
@@ -37,7 +41,7 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [overlay]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -76,30 +80,17 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
             : "translate-y-0 opacity-100 duration-[1400ms]"
         }`}
       >
-        {/* Announcement */}
-        <div
-          className={`overflow-hidden bg-olive text-ivory transition-[max-height] duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            scrolled ? "max-h-0" : "max-h-10"
-          }`}
-        >
-          <p className="flex h-9 items-center justify-center px-4 text-center text-[10px] tracking-[0.12em] uppercase sm:text-[11px] sm:tracking-[0.16em]">
-            <Link href="/membership" className="hover:opacity-80">
-              {site.announcement}
-            </Link>
-          </p>
-        </div>
-
         {/* Main bar */}
         <div
           onMouseLeave={scheduleClose}
           className={`relative transition-[background-color,box-shadow,backdrop-filter] duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] text-ivory ${
             solid
-              ? "bg-ink/70 backdrop-blur-xl backdrop-saturate-150 shadow-[0_1px_0_rgba(245,242,236,0.08)]"
-              : "bg-ink/15 backdrop-blur-[3px]"
+              ? "bg-ink/95 shadow-[0_1px_0_rgba(245,242,236,0.08)]"
+              : "bg-ink/15"
           }`}
         >
           <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-6 px-6 md:px-10 lg:px-16">
-            <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+            <Link href="/" aria-label={`${site.name} — home`} data-site-logo className="shrink-0">
               <Logo />
             </Link>
 
@@ -176,7 +167,7 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
               <div className="col-span-3 flex flex-col justify-between border-r border-charcoal/10 pr-10">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.28em] text-olive">Treatments</p>
-                  <p className="mt-5 font-serif text-[32px] font-light leading-[1.1]">
+                  <p className="mt-5 font-serif text-[32px] font-light leading-[1.18]">
                     Clinician-led care, considered for you.
                   </p>
                 </div>
@@ -189,7 +180,8 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
                 </Link>
               </div>
 
-              <div className="col-span-6 grid grid-cols-3 gap-x-8 gap-y-10">
+              {/* Every club, with every product in it. */}
+              <div className="col-span-9 grid grid-cols-4 gap-x-8 gap-y-9">
                 {treatmentCategories.map((cat, i) => (
                   <div
                     key={cat.slug}
@@ -207,7 +199,7 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
                       {cat.treatments.map((t) => (
                         <li key={t.slug}>
                           <Link
-                            href={`/treatments/${cat.slug}#${t.slug}`}
+                            href={treatmentHref(t.slug)}
                             onClick={() => setMegaOpen(false)}
                             className="text-[13px] text-charcoal/65 transition-colors hover:text-charcoal"
                           >
@@ -220,23 +212,6 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
                 ))}
               </div>
 
-              <Link
-                href="/treatments/nad-therapy"
-                onClick={() => setMegaOpen(false)}
-                className="group col-span-3 block"
-              >
-                <Photo
-                  src="/images/treatment-nad.jpg"
-                  shot="NAD+ infusion detail, linen and morning light"
-                  alt="NAD+ therapy"
-                  tone="mid"
-                  zoom
-                  sizes="25vw"
-                  className="aspect-[4/5]"
-                />
-                <p className="mt-4 text-[11px] uppercase tracking-[0.28em] text-olive">Signature</p>
-                <p className="mt-1 font-serif text-[22px]">Discover NAD+ Therapy</p>
-              </Link>
             </div>
           </div>
         </div>
@@ -278,18 +253,40 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
                         +
                       </span>
                     </summary>
-                    <ul className="space-y-3 pb-6">
+                    <ul className="space-y-7 pb-8">
                       {treatmentCategories.map((cat) => (
                         <li key={cat.slug}>
                           <Link
                             href={`/treatments/${cat.slug}`}
                             onClick={() => setMobileOpen(false)}
-                            className="text-[15px] text-charcoal/75"
+                            className="text-[16px] font-medium text-charcoal"
                           >
                             {cat.title}
                           </Link>
+                          <ul className="mt-2 space-y-2 border-l border-charcoal/10 pl-4">
+                            {cat.treatments.map((t) => (
+                              <li key={t.slug}>
+                                <Link
+                                  href={treatmentHref(t.slug)}
+                                  onClick={() => setMobileOpen(false)}
+                                  className="text-[14px] text-charcoal/65"
+                                >
+                                  {t.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
                         </li>
                       ))}
+                      <li>
+                        <Link
+                          href="/treatments"
+                          onClick={() => setMobileOpen(false)}
+                          className="text-[12px] font-medium uppercase tracking-[0.18em] underline underline-offset-[6px]"
+                        >
+                          View all treatments
+                        </Link>
+                      </li>
                     </ul>
                   </details>
                 </li>
@@ -322,14 +319,18 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
 
       {/* Persistent booking CTA on mobile */}
       {bookingBar && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-charcoal/10 bg-ivory/95 p-3 backdrop-blur-sm sm:hidden">
-        <Link
-          href={site.bookingHref}
-          className="flex h-12 w-full items-center justify-center bg-charcoal text-[12px] font-medium uppercase tracking-[0.18em] text-ivory"
+        <div
+          className={`fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-[transform,opacity,visibility] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:hidden ${
+            barVisible && !mobileOpen ? "visible translate-y-0 opacity-100" : "invisible translate-y-[150%] opacity-0"
+          }`}
         >
-          Book Consultation
-        </Link>
-      </div>
+          <Link
+            href={site.bookingHref}
+            className="flex h-12 w-full items-center justify-center border border-ivory/20 bg-charcoal text-[12px] font-medium uppercase tracking-[0.18em] text-ivory shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
+          >
+            Book Consultation
+          </Link>
+        </div>
       )}
     </>
   );

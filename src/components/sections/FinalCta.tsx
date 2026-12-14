@@ -16,7 +16,9 @@ export function FinalCta() {
           alt="Evening light over a calm coastline"
           tone="dark"
           caption="top"
-          className="h-full w-full"
+          // Narrow screens keep only a slice of this wide photo: hold the walker, who is left of centre.
+          position="var(--cta-pos)"
+          className="h-full w-full [--cta-pos:16%_50%] md:[--cta-pos:35%_50%] lg:[--cta-pos:50%_50%]"
         />
       </Parallax>
       <div aria-hidden className="absolute inset-0 bg-ink/45" />
@@ -25,7 +27,7 @@ export function FinalCta() {
       <Container className="relative z-[2] py-32">
         <Reveal className="text-center">
           <p className="text-[clamp(0.9rem,1.4vw,1.2rem)] uppercase tracking-[0.4em] text-ivory/80">Welcome to</p>
-          <SplitReveal id="cta-title" className="mt-4 font-serif text-[clamp(4.2rem,14vw,12rem)] font-light leading-[0.9]">
+          <SplitReveal id="cta-title" className="mt-4 font-serif text-[clamp(4.2rem,14vw,12rem)] font-light leading-[1.18]">
             Vitality
           </SplitReveal>
           <p className="mt-3 text-[clamp(0.6rem,1vw,0.85rem)] uppercase tracking-[0.7em] text-ivory/70">Elite Club</p>

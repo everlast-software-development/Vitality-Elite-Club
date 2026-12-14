@@ -5,7 +5,6 @@ import { DripShowcase } from "@/components/sections/DripShowcase";
 import { Faq } from "@/components/sections/Faq";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { Hero } from "@/components/sections/Hero";
-import { Membership } from "@/components/sections/Membership";
 import { Philosophy } from "@/components/sections/Philosophy";
 import { PillarCurve } from "@/components/sections/PillarCurve";
 import { ShopRail } from "@/components/sections/ShopRail";
@@ -28,7 +27,6 @@ export default function Home() {
         <DripShowcase />
         <ShopRail />
         <About />
-        <Membership />
         <Testimonials />
         <Faq tone="dark" />
         <FinalCta />

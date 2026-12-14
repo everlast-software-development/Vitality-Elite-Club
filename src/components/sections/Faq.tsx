@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { faqs } from "@/data/content";
 import { site } from "@/data/site";
 import { ArrowLink, Container, Label } from "../ui";
@@ -27,7 +28,24 @@ export function Faq({
 }: Props) {
   const [open, setOpen] = useState<number | null>(0);
   const dark = tone === "dark";
-  const line = dark ? "border-ivory/15" : "border-charcoal/15";
+  const line = `pointer-events-none absolute inset-x-0 h-px origin-center ${dark ? "bg-white" : "bg-charcoal/15"}`;
+  const list = useRef<HTMLUListElement>(null);
+
+  // The dividers open out from the centre, top to bottom, as the list comes into view.
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        gsap.from("[data-faq-line]", {
+          scaleX: 0,
+          duration: 1.3,
+          ease: "expo.out",
+          stagger: 0.1,
+          scrollTrigger: { trigger: list.current, start: "top 85%", once: true },
+        });
+      });
+    },
+    { scope: list },
+  );
 
   return (
     <section id="faq" aria-labelledby="faq-title" className={`py-28 md:py-40 ${dark ? "bg-ink text-ivory" : ""}`}>
@@ -35,7 +53,7 @@ export function Faq({
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Label className={dark ? "text-taupe" : "text-olive"}>{label}</Label>
-            <h2 id="faq-title" className="mt-8 font-serif text-[clamp(2.4rem,4.4vw,4rem)] font-light leading-[1.05]">
+            <h2 id="faq-title" className="mt-8 font-serif text-[clamp(2.4rem,4.4vw,4rem)] font-light leading-[1.18]">
               {heading}
             </h2>
             <p className={`mt-6 max-w-sm text-[15px] leading-relaxed ${dark ? "text-ivory/65" : "text-charcoal/70"}`}>
@@ -47,12 +65,13 @@ export function Faq({
           </div>
 
           <div className="lg:col-span-7 lg:col-start-6">
-            <ul className={`border-t ${line}`}>
+            <ul ref={list} className="relative">
+              <span aria-hidden data-faq-line className={`${line} top-0`} />
               {items.map((f, i) => {
                 const isOpen = open === i;
                 const id = `faq-panel-${i}`;
                 return (
-                  <li key={f.q} className={`border-b ${line}`}>
+                  <li key={f.q} className="relative">
                     <h3>
                       <button
                         type="button"
@@ -83,6 +102,7 @@ export function Faq({
                         <p className={`max-w-2xl pb-8 pr-10 text-[15px] leading-relaxed ${dark ? "text-ivory/65" : "text-charcoal/70"}`}>{f.a}</p>
                       </div>
                     </div>
+                    <span aria-hidden data-faq-line className={`${line} bottom-0`} />
                   </li>
                 );
               })}

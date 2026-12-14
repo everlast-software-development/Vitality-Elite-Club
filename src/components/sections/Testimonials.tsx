@@ -20,12 +20,15 @@ export function Testimonials() {
           alt=""
           tone="dark"
           caption="top"
+          position="50% 18%"
           className="h-full w-full"
         />
       </Parallax>
-      <div aria-hidden className="absolute inset-0 bg-ink/60" />
-      <div aria-hidden className="fade-top [--fade:40%]" />
-      <div aria-hidden className="fade-bottom [--fade:45%]" />
+      {/* Keep her in view: a light overall wash, a darker pool only behind the quote */}
+      <div aria-hidden className="absolute inset-0 bg-ink/25" />
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_48%_38%_at_50%_58%,rgba(27,28,25,0.62),rgba(27,28,25,0)_100%)]" />
+      <div aria-hidden className="fade-top [--fade:14%]" />
+      <div aria-hidden className="fade-bottom [--fade:30%]" />
       <Container className="relative z-[2]">
         <div className="mx-auto max-w-5xl text-center">
           <Label className="text-taupe">

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { membershipTiers } from "@/data/membership";
 import { mainNav, site } from "@/data/site";
 import { treatmentCategories } from "@/data/treatments";
 import { Container, Label, Logo } from "./ui";
@@ -47,9 +46,9 @@ function BookBadge({ className = "" }: { className?: string }) {
 
 export function Footer() {
   return (
-    <footer className="bg-ink pb-24 text-ivory sm:pb-0">
+    <footer className="bg-ink text-ivory">
       <Container className="pt-24">
-        <div className="grid gap-14 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-14 *:min-w-0 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <div className="flex items-center justify-between gap-6 lg:block">
               <Logo />
@@ -58,7 +57,7 @@ export function Footer() {
             <p className="mt-8 max-w-xs font-serif text-[24px] font-light leading-snug text-ivory/85">
               Clinician-led IV NAD+ and wellness, for a longer, fuller life.
             </p>
-            <ul className="mt-8 flex gap-6">
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
               {site.social.map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-[12px] uppercase tracking-[0.16em] text-ivory/60 transition-colors hover:text-ivory">
@@ -69,18 +68,11 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-10 *:min-w-0 sm:grid-cols-3 lg:col-span-8">
             <Column title="Explore" links={mainNav.map(({ label, href }) => ({ label, href }))} />
             <Column
               title="Treatments"
               links={treatmentCategories.map((c) => ({ label: c.title, href: `/treatments/${c.slug}` }))}
-            />
-            <Column
-              title="Membership"
-              links={[
-                ...membershipTiers.map((t) => ({ label: t.name, href: `/membership#${t.slug}` })),
-                { label: "Compare memberships", href: "/membership" },
-              ]}
             />
             <div className="col-span-2 sm:col-span-1">
               <Label className="text-taupe">Contact</Label>
@@ -108,7 +100,7 @@ export function Footer() {
         </p>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-ivory/10 py-8 text-[12px] text-ivory/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {site.name}. All rights reserved.</p>
+          <p>© {site.name} by {site.operator}. All rights reserved.</p>
           <ul className="flex gap-6">
             <li><Link href="/privacy" className="hover:text-ivory">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-ivory">Terms &amp; Conditions</Link></li>

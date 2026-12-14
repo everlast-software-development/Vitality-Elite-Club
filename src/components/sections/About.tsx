@@ -4,16 +4,12 @@ import { ArrowLink, Container, Label } from "../ui";
 
 const values = [
   {
-    title: "Clinical expertise",
-    body: "Treatments are prescribed and administered by registered clinicians, within rigorous safety protocols.",
+    title: "Our mission",
+    body: "To deliver a unique wellness experience that merges science, luxury and lifestyle, helping members achieve their healthiest, most vibrant selves.",
   },
   {
-    title: "Personalised care",
-    body: "Longer appointments, continuity with the same team, and plans that change as you do.",
-  },
-  {
-    title: "The people behind us",
-    body: "A small team of doctors, nurses and hosts who believe care should feel as good as it is.",
+    title: "Our vision",
+    body: "To be the leading wellness club that inspires, energises and transforms lives, making elite health accessible to those who value quality and results.",
   },
 ];
 
@@ -45,19 +41,18 @@ export function About() {
 
           <Reveal delay={150} className="lg:col-span-5 lg:col-start-8 lg:pt-16">
             <Label className="text-taupe">About Us</Label>
-            <h2 id="about-title" className="mt-8 font-serif text-[clamp(2.4rem,4.4vw,4rem)] font-light leading-[1.05]">
-              Science meets a more <em>personal</em> approach to wellness.
+            <h2 id="about-title" className="mt-8 font-serif text-[clamp(2.4rem,4.4vw,4rem)] font-light leading-[1.18]">
+              A sanctuary for <em>energy,</em> balance and vitality.
             </h2>
             <div className="mt-8 space-y-5 text-[16px] leading-relaxed text-ivory/65">
               <p>
-                Vitality Elite Club was founded on a simple belief: that good care takes time. We built
-                a clinic where conversations come before treatments, and where the science is explained
-                honestly — including where it is still developing.
+                At Vitality Elite Club, we believe that true wellness goes beyond routine health — it is a
+                lifestyle of energy, balance and vitality. Our club is a sanctuary for individuals who seek
+                premium care, personalised attention and transformative results.
               </p>
               <p>
-                Our founders bring together clinical experience and a lifelong interest in how we can
-                live well for longer. The result is a calm, private space, and a team who will know you
-                by name.
+                We combine advanced medical expertise, state-of-the-art IV therapies and holistic wellness
+                programmes so that every member feels empowered, rejuvenated and confident.
               </p>
             </div>
 
@@ -70,8 +65,8 @@ export function About() {
               ))}
             </dl>
 
-            <ArrowLink href="/about#team" className="mt-10 text-ivory">
-              Meet the team
+            <ArrowLink href="/about" className="mt-10 text-ivory">
+              More about us
             </ArrowLink>
           </Reveal>
         </div>

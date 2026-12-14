@@ -29,6 +29,9 @@ function curveThrough(points: { x: number; y: number }[]) {
   return d;
 }
 
+/** One tall portrait scene (9:16) that covers the section and scrolls with the page. */
+const TRAIL_IMAGE = "/images/trail-tall.jpg";
+
 /** Default drawing size before the real size is measured. */
 const BASE = { w: 1280, h: 1900 };
 const scaled = (w: number, h: number) =>
@@ -36,8 +39,8 @@ const scaled = (w: number, h: number) =>
 
 /**
  * Statement, then a single line that draws itself down the page. Each pillar sits beside
- * a point on the line and comes into focus as the line reaches it. The photograph behind
- * stays still while everything moves over it.
+ * a point on the line and comes into focus as the line reaches it. Behind it is one tall
+ * photograph that scrolls with the page like any other image.
  */
 export function PillarCurve() {
   const ref = useRef<HTMLElement>(null);
@@ -102,13 +105,15 @@ export function PillarCurve() {
         gsap.utils.toArray<HTMLElement>("[data-focus]").forEach((el) => {
           gsap.fromTo(
             el,
-            { opacity: 0.08, filter: "blur(10px)", y: 24 },
+            { opacity: 0, filter: "blur(10px)", y: 24 },
             {
               opacity: 1,
               filter: "blur(0px)",
               y: 0,
-              ease: "none",
-              scrollTrigger: { trigger: el, start: "top 82%", end: "top 62%", scrub: 0.5 },
+              duration: 0.9,
+              ease: "expo.out",
+              clearProps: "filter",
+              scrollTrigger: { trigger: el, start: "top 80%", once: true },
             },
           );
         });
@@ -121,12 +126,11 @@ export function PillarCurve() {
 
   return (
     <section ref={ref} aria-labelledby="pillars-title" className="relative bg-ink text-white">
-      {/* Fixed backdrop for the whole section */}
-      <div aria-hidden className="absolute inset-0">
-        <div className="sticky top-0 h-screen overflow-hidden">
-          <Photo src="/images/treatment-vitamin.jpg" shot="Clinic lounge" alt="" tone="dark" caption="top" sizes="100vw" className="h-full w-full" />
-          <div className="absolute inset-0 bg-ink/60" />
-        </div>
+      {/* Backdrop: one tall photograph covering the whole section. It is part of the page,
+          so it scrolls exactly with you — no parallax, no pinning. */}
+      <div aria-hidden className="absolute inset-0 overflow-hidden">
+        <Photo src={TRAIL_IMAGE} shot="Tall clinic interior, top to bottom" alt="" tone="dark" caption="top" sizes="100vw" className="h-full w-full" />
+        <div className="absolute inset-0 bg-ink/60" />
       </div>
       {/* Melt the photograph into the sections above and below */}
       <div aria-hidden className="fade-top [--fade:min(60vh,520px)]" />
