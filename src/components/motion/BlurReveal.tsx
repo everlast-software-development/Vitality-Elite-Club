@@ -5,7 +5,10 @@ import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 type Props = { children: ReactNode; as?: ElementType; className?: string; id?: string };
 
-/** Scroll-scrubbed focus pull: content sharpens from blurred and faint as it moves into view. */
+/**
+ * Focus pull: as content comes into view it sharpens from a soft blur in one short,
+ * timed transition. It always finishes sharp — scrolling never leaves it half-blurred.
+ */
 export function BlurReveal({ children, as: Tag = "div", className = "", id }: Props) {
   const ref = useRef<HTMLElement>(null);
 
@@ -14,13 +17,15 @@ export function BlurReveal({ children, as: Tag = "div", className = "", id }: Pr
       gsap.matchMedia().add(MOTION_OK, () => {
         gsap.fromTo(
           ref.current,
-          { filter: "blur(10px)", opacity: 0.15, y: 28 },
+          { filter: "blur(10px)", opacity: 0, y: 28 },
           {
             filter: "blur(0px)",
             opacity: 1,
             y: 0,
-            ease: "none",
-            scrollTrigger: { trigger: ref.current, start: "top 92%", end: "top 55%", scrub: 0.6 },
+            duration: 1,
+            ease: "expo.out",
+            clearProps: "filter",
+            scrollTrigger: { trigger: ref.current, start: "top 88%", once: true },
           },
         );
       });

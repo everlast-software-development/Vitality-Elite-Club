@@ -23,14 +23,18 @@ export function SplitReveal({ children, as: Tag = "h2", className = "", id, star
           type: "lines",
           mask: "lines",
           autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
+          onSplit: (self) => {
+            // Each line is clipped by its mask; give the mask room above and below so tall
+            // capitals and descenders are never cut, without changing the layout.
+            gsap.set(self.masks, { paddingBlock: "0.14em", marginBlock: "-0.14em" });
+            return gsap.from(self.lines, {
               yPercent: 110,
               duration: 1.3,
               ease: "expo.out",
               stagger: 0.1,
               scrollTrigger: { trigger: ref.current, start, once: true },
-            }),
+            });
+          },
         });
         return () => split.revert();
       });

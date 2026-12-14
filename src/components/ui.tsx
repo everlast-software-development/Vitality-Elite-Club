@@ -49,7 +49,7 @@ export function ArrowLink({ href, children, className = "" }: { href: string; ch
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`flex flex-col leading-none ${className}`}>
-      <span className="font-serif text-[26px] font-normal tracking-[0.02em]">Vitality</span>
+      <span className="pb-[0.1em] font-serif text-[26px] font-normal tracking-[0.02em]">Vitality</span>
       <span className="mt-1 text-[8.5px] font-medium uppercase tracking-[0.5em]">Elite Club</span>
     </span>
   );

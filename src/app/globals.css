@@ -105,6 +105,24 @@ html.lenis {
   animation: hero-zoom 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
 
+/* Load-in intro (Hero): the hero's entrance waits until the intro overlay opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-pending .hero-in,
+  .intro-pending .hero-zoom {
+    animation-play-state: paused;
+  }
+}
+@keyframes intro-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+/* If the script never runs, the overlay still clears itself. */
+.intro-overlay {
+  animation: intro-failsafe 0.4s 8s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .reveal .img-reveal,
