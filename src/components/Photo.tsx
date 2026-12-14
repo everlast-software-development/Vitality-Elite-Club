@@ -14,6 +14,12 @@ type Props = {
   zoom?: boolean;
   /** Where the placeholder caption sits; use "top" behind overlaid text. */
   caption?: "bottom" | "top";
+  /** "cover" fills the frame (cropping); "contain" shows the whole image. */
+  fit?: "cover" | "contain";
+  /** CSS object-position, to keep the subject in view when the frame crops. */
+  position?: string;
+  /** Flip the photo left-to-right, to move the subject to the other side of the frame. */
+  mirror?: boolean;
 };
 
 const tones = {
@@ -32,6 +38,9 @@ export function Photo({
   className = "",
   zoom,
   caption = "bottom",
+  fit = "cover",
+  position,
+  mirror,
 }: Props) {
   return (
     <div className={`img-reveal relative overflow-hidden ${className}`}>
@@ -47,7 +56,13 @@ export function Photo({
             fill
             sizes={sizes}
             preload={priority}
-            className="object-cover"
+            // Serve the original file untouched — no resizing or re-compression.
+            unoptimized
+            className={fit === "contain" ? "object-contain" : "object-cover"}
+            style={{
+              ...(position ? { objectPosition: position } : {}),
+              ...(mirror ? { transform: "scaleX(-1)" } : {}),
+            }}
           />
         ) : (
           <div

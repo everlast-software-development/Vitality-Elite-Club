@@ -14,7 +14,7 @@ import { treatmentCategories } from "@/data/treatments";
 export const metadata: Metadata = {
   title: "Treatments",
   description:
-    "Clinician-led IV NAD+, vitamin, cellular wellness, recovery, skin and personalised infusions — every treatment begins with a medical consultation.",
+    "IV drips for energy, recovery, stress, detox, vitality and skin, plus NAD+ combinations — delivered at our Abu Dhabi clinic.",
 };
 
 export default function TreatmentsPage() {
@@ -37,7 +37,7 @@ export default function TreatmentsPage() {
                 <Label className="hero-in text-olive">Treatments</Label>
                 <h1
                   id="treatments-title"
-                  className="hero-in mt-8 font-serif text-[clamp(3.2rem,8vw,8rem)] font-light leading-[0.95]"
+                  className="hero-in mt-8 font-serif text-[clamp(3.2rem,8vw,8rem)] font-light leading-[1.18]"
                   style={{ animationDelay: "120ms" }}
                 >
                   Treatments, <br />
@@ -46,18 +46,18 @@ export default function TreatmentsPage() {
               </div>
               <div className="hero-in lg:col-span-4" style={{ animationDelay: "240ms" }}>
                 <p className="text-[16px] leading-relaxed text-charcoal/70">
-                  Six areas of care, each led by our clinicians. Every treatment begins with a medical consultation, and
-                  we will always explain what the evidence does — and does not — show.
+                  A wide range of IV therapies, grouped into seven clubs to suit every wellness need. Every plan begins
+                  with a personalised consultation.
                 </p>
                 <ButtonLink href={site.bookingHref} className="mt-8">
-                  Book Consultation
+                  Book Now
                 </ButtonLink>
               </div>
             </div>
 
             {/* Category index */}
             <nav aria-label="Treatment categories" className="hero-in mt-20 border-y border-charcoal/10" style={{ animationDelay: "360ms" }}>
-              <ul className="grid grid-cols-2 gap-px bg-charcoal/10 md:grid-cols-3 lg:grid-cols-6">
+              <ul className="grid grid-cols-2 gap-px bg-charcoal/10 md:grid-cols-3 lg:grid-cols-7">
                 {treatmentCategories.map((c, i) => (
                   <li key={c.slug} className="bg-ivory">
                     <Link href={`/treatments/${c.slug}`} className="group flex h-full flex-col gap-2 px-5 py-6 transition-colors hover:bg-beige/60">
@@ -83,7 +83,7 @@ export default function TreatmentsPage() {
           <Container>
             <Reveal className="max-w-3xl">
               <Label className="text-olive">How it works</Label>
-              <h2 id="process-title" className="mt-8 font-serif text-[clamp(2.4rem,4.4vw,4rem)] font-light leading-[1.05]">
+              <h2 id="process-title" className="mt-8 font-serif text-[clamp(2.4rem,4.4vw,4rem)] font-light leading-[1.18]">
                 Every treatment begins with <em>a conversation.</em>
               </h2>
             </Reveal>

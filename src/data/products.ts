@@ -1,193 +1,184 @@
 /*
- * PLACEHOLDER catalogue for layout only — names, prices, sizes and copy are
- * stand-ins, and no product has a photograph yet (`image` is left empty so the
- * art-directed placeholder shows). Replace before launch.
- *
- * Descriptions say what a product is, never what it does for health. Any
- * supplement wording must be checked against permitted claims and reviewed by
- * qualified clinicians before it is published.
+ * The IV drip catalogue, as offered on vitalityeliteclub.com. The data itself
+ * lives in ./drips.ts; this file holds the types, the clubs and the helpers.
  */
 
-export type ProductCategory = { slug: string; title: string; summary: string };
+import { drips } from "./drips";
+
+export type Package = {
+  sessions: number;
+  /** AED per session within this package. */
+  perSession: number;
+  /** AED for the whole package. */
+  total: number;
+};
 
 export type Product = {
   slug: string;
   name: string;
-  category: string;
-  /** Short line shown on cards. */
+  /** Club slugs (see `clubs`); the first is the drip's home club. */
+  clubs: string[];
   tagline: string;
   description: string;
-  /** Price in GBP; null shows "Price on request". */
+  /** AED for a single session (or per session, for bundles sold only as a package). */
   price: number | null;
-  size: string;
-  details: { label: string; value: string }[];
-  /** Photograph under /public; leave empty until real product photography exists. */
+  /** The previous price, shown struck through. */
+  compareAt?: number;
+  packages: Package[];
+  duration: string;
+  ingredients: { name: string; note: string }[];
+  benefits: string[];
+  idealFor: string[];
+  faqs: { q: string; a: string }[];
   image?: string;
-  /** Art direction for the photograph this product needs. */
-  shot: string;
-  /** Products that must be recommended by a clinician before purchase. */
-  clinicianLed?: boolean;
   featured?: boolean;
 };
 
-export const productCategories: ProductCategory[] = [
-  { slug: "supplements", title: "Supplements", summary: "Daily essentials, chosen with our clinical team." },
-  { slug: "testing", title: "At-home testing", summary: "Kits that bring the first step of your assessment home." },
-  { slug: "rituals", title: "Rituals", summary: "Small objects for slower, more considered days." },
-  { slug: "gifts", title: "Gifts", summary: "Treatments and memberships to give." },
+export type Club = {
+  slug: string;
+  title: string;
+  label: string;
+  summary: string;
+  /** Art direction for the photograph this slot needs. */
+  shot: string;
+  image?: string;
+  /** Landscape photo for full-screen use (the homepage showcase), so it fills a wide screen. */
+  wide?: { src: string; position?: string; mirror?: boolean };
+};
+
+export const clubs: Club[] = [
+  {
+    slug: "energy-club",
+    title: "Energy Club",
+    label: "Signature",
+    summary:
+      "NAD+ and nutrient infusions for energy, focus and metabolism — our most requested drips.",
+    shot: "Close, sunlit detail of an IV line beside linen and a glass of water",
+    image: "/images/treatment-nad.jpg",
+    wide: { src: "/images/energy-club.png", position: "50% 30%", mirror: true },
+  },
+  {
+    slug: "recovery-club",
+    title: "Recovery Club",
+    label: "Restore",
+    summary:
+      "Immune support, deep hydration and post-surgery recovery, delivered straight to the bloodstream.",
+    shot: "Athlete stretching in an airy studio, muted olive and stone palette",
+    image: "/images/treatment-recovery.jpg",
+    wide: { src: "/images/membership-founder.jpg", position: "50% 60%" },
+  },
+  {
+    slug: "anti-stress-club",
+    title: "Anti-Stress Club",
+    label: "Balance",
+    summary:
+      "A calming blend of B vitamins, magnesium and antioxidants to ease tension and restore balance.",
+    shot: "Calm treatment lounge, linen armchair, soft morning window light",
+    image: "/images/treatment-vitamin.jpg",
+    wide: { src: "/images/anti-stress.jpeg", position: "50% 35%", mirror: true },
+  },
+  {
+    slug: "inner-defense-club",
+    title: "Inner Defense Club",
+    label: "Detox",
+    summary:
+      "Liver and gut-focused infusions that support the body's natural detoxification pathways.",
+    shot: "Abstract macro of water and light, warm ivory tones",
+    image: "/images/treatment-cellular.jpg",
+    wide: { src: "/images/pillar-cellular.jpg", position: "60% 50%" },
+  },
+  {
+    slug: "core-vitality-club",
+    title: "Core Vitality Club",
+    label: "Vitality",
+    summary:
+      "Targeted formulas for men's and women's health, energy and reproductive wellness.",
+    shot: "Clinician in conversation with a client across a marble table",
+    image: "/images/treatment-personalised.jpg",
+    wide: { src: "/images/treatment-personalised.jpg", position: "50% 45%" },
+  },
+  {
+    slug: "aesthetic-club",
+    title: "Aesthetic Club",
+    label: "Radiance",
+    summary:
+      "Skin, hair and nail drips that nourish from within for a brighter, healthier glow.",
+    shot: "Soft-focus profile portrait, natural skin, diffused daylight",
+    image: "/images/treatment-skin.jpg",
+    wide: { src: "/images/aesthetic-glow.jpg", position: "70% 35%" },
+  },
+  {
+    slug: "fusion-recharge",
+    title: "Fusion Recharge",
+    label: "NAD+ Combinations",
+    summary:
+      "NAD+ paired with our targeted drips, as single sessions or three-session bundles.",
+    shot: "Glass IV bottle in warm light beside folded linen",
+    image: "/images/products/nad-skin-fast-glow-drip.jpg",
+    wide: { src: "/images/fusion-recharge.jpg", position: "30% 50%" },
+  },
 ];
 
-const DEFAULT_USE = "Use as directed on the pack, or as advised by your clinician.";
+/** Kept for the shop filter, which reads categories by this name. */
+export const productCategories = clubs;
 
-export const products: Product[] = [
-  {
-    slug: "daily-foundations",
-    name: "Daily Foundations",
-    category: "supplements",
-    tagline: "A daily multinutrient",
-    description:
-      "A considered daily multinutrient, formulated to be taken alongside a balanced diet. Speak to our team if you take other supplements or medicines.",
-    price: 48,
-    size: "60 capsules · 30 days",
-    details: [
-      { label: "How to use", value: DEFAULT_USE },
-      { label: "Ingredients", value: "Full ingredient list to be confirmed." },
-    ],
-    shot: "Amber glass bottle on travertine, soft side light",
-    featured: true,
-  },
-  {
-    slug: "magnesium-evening",
-    name: "Magnesium Evening",
-    category: "supplements",
-    tagline: "Magnesium glycinate",
-    description:
-      "Magnesium in a gentle glycinate form, for the end of the day. Magnesium contributes to normal muscle function.",
-    price: 32,
-    size: "90 capsules · 45 days",
-    details: [
-      { label: "How to use", value: DEFAULT_USE },
-      { label: "Ingredients", value: "Full ingredient list to be confirmed." },
-    ],
-    shot: "Frosted glass jar with linen, dusk tones",
-    featured: true,
-  },
-  {
-    slug: "nr-precursor",
-    name: "NAD+ Precursor",
-    category: "supplements",
-    tagline: "Nicotinamide riboside",
-    description:
-      "An oral NAD+ precursor, offered to members following a consultation so it fits around any IV protocol you follow.",
-    price: 85,
-    size: "60 capsules · 30 days",
-    details: [
-      { label: "How to use", value: "As advised by your clinician following consultation." },
-      { label: "Ingredients", value: "Full ingredient list to be confirmed." },
-    ],
-    shot: "Matte stone bottle in morning light, minimal",
-    clinicianLed: true,
-    featured: true,
-  },
-  {
-    slug: "omega-pure",
-    name: "Omega Pure",
-    category: "supplements",
-    tagline: "Omega-3 fish oil",
-    description: "A purified omega-3 oil. EPA and DHA contribute to the normal function of the heart.",
-    price: 38,
-    size: "60 softgels · 30 days",
-    details: [
-      { label: "How to use", value: DEFAULT_USE },
-      { label: "Ingredients", value: "Full ingredient list to be confirmed." },
-    ],
-    shot: "Golden softgels in a shallow ceramic dish",
-  },
-  {
-    slug: "longevity-blood-kit",
-    name: "Longevity Blood Panel",
-    category: "testing",
-    tagline: "At-home finger-prick kit",
-    description:
-      "A finger-prick blood collection kit, processed by an accredited laboratory. Your results are reviewed with a clinician on a video call.",
-    price: 149,
-    size: "1 kit · results reviewed by video",
-    details: [
-      { label: "What's included", value: "Collection kit, prepaid return, clinician review call." },
-      { label: "Turnaround", value: "To be confirmed." },
-    ],
-    shot: "Neat kit box opened on linen, overhead",
-    featured: true,
-  },
-  {
-    slug: "dna-insight-kit",
-    name: "DNA Insight",
-    category: "testing",
-    tagline: "Saliva-based DNA kit",
-    description:
-      "A saliva collection kit. Results are discussed with a clinician, who will explain what they can and cannot tell you.",
-    price: 249,
-    size: "1 kit · clinician consultation",
-    details: [
-      { label: "What's included", value: "Collection kit, prepaid return, consultation." },
-      { label: "Turnaround", value: "To be confirmed." },
-    ],
-    shot: "Slim saliva tube and box, cool morning light",
-    clinicianLed: true,
-  },
-  {
-    slug: "hydration-carafe",
-    name: "Hydration Carafe",
-    category: "rituals",
-    tagline: "Hand-blown glass carafe",
-    description: "The same hand-blown glass carafe and tumbler we use in our treatment suites.",
-    price: 65,
-    size: "1 litre · with tumbler",
-    details: [
-      { label: "Care", value: "Hand wash only." },
-      { label: "Material", value: "Borosilicate glass." },
-    ],
-    shot: "Glass carafe with water and light caustics on stone",
-    featured: true,
-  },
-  {
-    slug: "linen-eye-mask",
-    name: "Linen Rest Mask",
-    category: "rituals",
-    tagline: "Washed-linen eye mask",
-    description: "A soft washed-linen eye mask, made for the quiet of a long infusion — or a long flight.",
-    price: 28,
-    size: "One size",
-    details: [
-      { label: "Care", value: "Machine wash cool." },
-      { label: "Material", value: "100% linen." },
-    ],
-    shot: "Folded oat linen mask on a bed, morning window",
-  },
-  {
-    slug: "gift-card",
-    name: "Gift Card",
-    category: "gifts",
-    tagline: "Any value, any treatment",
-    description:
-      "A gift towards any treatment, membership or product. Every treatment still begins with a medical consultation.",
-    price: null,
-    size: "Digital or printed card",
-    details: [
-      { label: "Validity", value: "To be confirmed." },
-      { label: "Delivery", value: "By email, or posted in a linen-bound card." },
-    ],
-    shot: "Heavy ivory card in a linen envelope, ribbon",
-    featured: true,
-  },
-];
+export const products: Product[] = drips;
 
 export const featuredProducts = products.filter((p) => p.featured);
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 
-export const categoryTitle = (slug: string) => productCategories.find((c) => c.slug === slug)?.title ?? "";
+export const getClub = (slug: string) => clubs.find((c) => c.slug === slug);
+
+export const categoryTitle = (slug: string) => getClub(slug)?.title ?? "";
+
+/** Drips whose home club is this one. */
+export const productsInClub = (slug: string) => products.filter((p) => p.clubs[0] === slug);
+
+/** Drips listed in this club, including those that also belong to another. */
+export const productsListedIn = (slug: string) => products.filter((p) => p.clubs.includes(slug));
+
+const aed = new Intl.NumberFormat("en-AE", { maximumFractionDigits: 2 });
+
+export function formatAed(amount: number) {
+  return `AED ${aed.format(amount)}`;
+}
 
 export function formatPrice(price: number | null) {
-  return price === null ? "Price on request" : `£${price}`;
+  return price === null ? "Price on request" : formatAed(price);
+}
+
+/** "AED 799 / session", or "AED 4,399 · 3 sessions" for package-only bundles. */
+export function priceLine(p: Product) {
+  if (p.price === null) return "Price on request";
+  const single = p.packages.find((k) => k.sessions === 1);
+  if (single || !p.packages.length) return `${formatAed(p.price)} / session`;
+  const k = p.packages[0];
+  return `${formatAed(k.total)} · ${k.sessions} sessions`;
+}
+
+/** The same ingredient under its everyday name, so a club's list doesn't repeat itself. */
+const INGREDIENT_ALIASES: Record<string, string> = {
+  "Ascorbic Acid": "Vitamin C",
+  "Selenous Acid": "Selenium",
+  "Electrolyte Cocktail": "Electrolytes",
+};
+/** Carriers rather than actives: left out of a club's key ingredients. */
+const CARRIERS = new Set(["Isotonic Solution"]);
+
+/** What a club offers at a glance, read from its drips: prices, session length, packages and the ingredients they share. */
+export function clubSummary(slug: string) {
+  const items = productsListedIn(slug);
+  const prices = items.map((p) => p.price).filter((n): n is number => n !== null);
+  const counts = new Map<string, number>();
+  for (const p of items)
+    for (const name of new Set(p.ingredients.map((i) => INGREDIENT_ALIASES[i.name] ?? i.name)))
+      if (!CARRIERS.has(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return {
+    items,
+    from: prices.length ? Math.min(...prices) : null,
+    duration: items[0]?.duration ?? "",
+    maxSessions: Math.max(1, ...items.flatMap((p) => p.packages.map((k) => k.sessions))),
+    keyIngredients: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name]) => name),
+  };
 }
