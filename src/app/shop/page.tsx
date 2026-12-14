@@ -6,28 +6,30 @@ import { ShopCatalog } from "@/components/shop/ShopCatalog";
 import { Container, Label } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Shop",
-  description: "Supplements, at-home testing kits and everyday rituals, chosen with our clinical team.",
+  title: "Shop IV Drips",
+  description: "Our full IV therapy collection — NAD+, energy, recovery, detox, vitality and skin drips, with session packages.",
 };
 
 export default function ShopPage() {
   return (
     <>
       <Header overlay={false} />
-      <main className="pb-32 pt-44 md:pt-52">
+      <main className="pb-28 pt-36 md:pt-40">
         <Container>
-          <BlurReveal className="max-w-3xl">
-            <Label className="text-olive">The Collection</Label>
-            <h1 className="mt-8 font-serif text-[clamp(2.8rem,6vw,5.4rem)] font-light leading-[1.02]">
-              Care that continues <em>at home.</em>
-            </h1>
-            <p className="mt-8 max-w-xl text-[16px] leading-relaxed text-charcoal/70">
-              A small edit of supplements, testing kits and everyday rituals. Products marked clinician-led are
-              offered after a consultation, so they fit with the rest of your care.
+          <BlurReveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <Label className="text-olive">Our IV Therapy Collection</Label>
+              <h1 className="mt-6 font-serif text-[clamp(2.4rem,4.6vw,4.2rem)] font-light leading-[1.18]">
+                Every drip, <em>in one place.</em>
+              </h1>
+            </div>
+            <p className="max-w-sm text-[15px] leading-relaxed text-charcoal/70 md:pb-2">
+              Choose a club to see its drips. Single sessions and packages, all given at our clinic after a
+              personal consultation.
             </p>
           </BlurReveal>
 
-          <div className="mt-20">
+          <div className="mt-12">
             <ShopCatalog />
           </div>
         </Container>
