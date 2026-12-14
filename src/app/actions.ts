@@ -60,21 +60,21 @@ export async function requestConsultation(_prev: FormState, formData: FormData):
 }
 
 export async function sendEnquiry(_prev: FormState, formData: FormData): Promise<FormState> {
-  const v = read(formData, ["name", "email", "phone", "subject", "message", "consent"]);
+  const v = read(formData, ["firstName", "surname", "email", "phone", "subject", "message"]);
   const errors: Record<string, string> = {};
 
-  if (!v.name) errors.name = "Please enter your name.";
+  if (!v.firstName) errors.firstName = "Please enter your first name.";
+  if (!v.surname) errors.surname = "Please enter your surname.";
   if (!EMAIL.test(v.email)) errors.email = "Please enter a valid email address.";
   if (v.phone && !PHONE.test(v.phone)) errors.phone = "Please enter a valid phone number.";
   if (!oneOf(v.subject, contactSubjects)) errors.subject = "Please choose a subject.";
   if (v.message.length < 10) errors.message = "Please tell us a little more (at least 10 characters).";
   if (v.message.length > 2000) errors.message = "Please keep your message under 2,000 characters.";
-  if (v.consent !== "on") errors.consent = "Please confirm you have read our privacy policy.";
 
   if (Object.keys(errors).length) return { status: "error", errors, values: v, key: Date.now() };
 
   if (process.env.NODE_ENV !== "production") {
     console.info("[contact] enquiry received:", v.subject);
   }
-  return { status: "success", values: { name: v.name }, key: Date.now() };
+  return { status: "success", values: { name: v.firstName }, key: Date.now() };
 }

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import type React from "react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { Photo } from "@/components/Photo";
-import { Reveal } from "@/components/Reveal";
-import { ArrowLink, ButtonLink, Container, Label } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { contactSubjects } from "@/data/forms";
 import { getProduct } from "@/data/products";
 import { site } from "@/data/site";
@@ -18,144 +17,106 @@ export const metadata: Metadata = {
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
-/** Pre-fills the form from links such as /contact?subject=shop&product=gift-card. */
+/** Pre-fills the form from links such as /contact?subject=shop&product=nad-iv-therapy. */
 async function ContactFormFromParams({ searchParams }: { searchParams: PageProps<"/contact">["searchParams"] }) {
   const sp = await searchParams;
   const subject = first(sp.subject);
   const product = getProduct(first(sp.product) ?? "");
   const validSubject = contactSubjects.some((s) => s.value === subject) ? subject! : undefined;
-  const message = product ? `I'd like to order: ${product.name} (${product.size}).` : undefined;
+  const message = product ? `I have a question about the ${product.name}.` : undefined;
   return <ContactForm key={`${validSubject}-${product?.slug}`} defaultSubject={validSubject} defaultMessage={message} />;
 }
+
+const socialIcons: Record<string, React.ReactNode> = {
+  Instagram: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </>
+  ),
+  Facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" />,
+  LinkedIn: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M7.5 10v7M7.5 7v.01M11.5 17v-7M11.5 13a2.5 2.5 0 0 1 5 0v4" />
+    </>
+  ),
+  YouTube: (
+    <>
+      <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+      <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
+    </>
+  ),
+};
 
 export default function ContactPage({ searchParams }: PageProps<"/contact">) {
   const tel = `tel:${site.contact.phone.replace(/\s/g, "")}`;
   return (
-    <>
+    <div className="bg-ink text-ivory">
       <Header overlay={false} />
-      <main className="pt-[116px]">
-        {/* Intro */}
-        <section aria-labelledby="contact-title" className="pb-20 pt-10 md:pb-28 lg:pt-14">
-          <Container>
-            <nav aria-label="Breadcrumb" className="hero-in">
-              <ol className="flex gap-2 text-[12px] text-charcoal/55">
-                <li><Link href="/" className="hover:text-charcoal">Home</Link></li>
-                <li aria-hidden>/</li>
-                <li aria-current="page" className="text-charcoal">Contact</li>
-              </ol>
-            </nav>
-            <div className="mt-16 grid gap-10 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8">
-                <Label className="hero-in text-olive">Contact</Label>
-                <h1
-                  id="contact-title"
-                  className="hero-in mt-8 font-serif text-[clamp(3.2rem,7.5vw,7.5rem)] font-light leading-[0.95]"
-                  style={{ animationDelay: "120ms" }}
-                >
-                  We&rsquo;d love to <em>hear from you.</em>
-                </h1>
-              </div>
-              <p className="hero-in text-[16px] leading-relaxed text-charcoal/70 lg:col-span-4" style={{ animationDelay: "240ms" }}>
-                Whether you have a question about a treatment, membership or an existing appointment, our team is
-                here to help.
+      <main className="pb-28 pt-40 md:pb-36 md:pt-48">
+        <Container>
+          <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
+            {/* Details */}
+            <section aria-labelledby="contact-title" className="lg:col-span-5 xl:col-span-4">
+              <h1 id="contact-title" className="font-serif text-[clamp(3rem,5.5vw,4.6rem)] uppercase leading-[1.12] tracking-[0.02em]">
+                Contact
+              </h1>
+              <p className="mt-8 text-[17px] leading-relaxed text-ivory/80">
+                You can request your consultation online: choose a treatment on the{" "}
+                <Link href={site.bookingHref} className="underline underline-offset-4 hover:text-taupe">
+                  Book page
+                </Link>
+                , pick a day and a time, and our team will confirm it with you. You can also call us on{" "}
+                <a href={tel} className="whitespace-nowrap hover:text-taupe">
+                  {site.contact.phone}
+                </a>
+                . We look forward to hearing from you!
               </p>
-            </div>
 
-            <dl className="hero-in mt-20 grid gap-px bg-charcoal/10 sm:grid-cols-3" style={{ animationDelay: "360ms" }}>
-              <div className="bg-ivory py-8 sm:pr-8">
-                <dt className="text-[11px] uppercase tracking-[0.24em] text-charcoal/50">Visit</dt>
-                <dd className="mt-4 font-serif text-[22px] leading-snug">
-                  {site.contact.address.map((l) => (
-                    <span key={l} className="block">{l}</span>
-                  ))}
-                </dd>
-                <dd className="mt-3 text-[14px] text-charcoal/60">{site.contact.hours}</dd>
-              </div>
-              <div className="bg-ivory py-8 sm:px-8">
-                <dt className="text-[11px] uppercase tracking-[0.24em] text-charcoal/50">Call</dt>
-                <dd className="mt-4 font-serif text-[22px]">
-                  <a href={tel} className="hover:text-olive">{site.contact.phone}</a>
-                </dd>
-                <dd className="mt-3 text-[14px] text-charcoal/60">During opening hours</dd>
-              </div>
-              <div className="bg-ivory py-8 sm:pl-8">
-                <dt className="text-[11px] uppercase tracking-[0.24em] text-charcoal/50">Write</dt>
-                <dd className="mt-4 break-words font-serif text-[22px]">
-                  <a href={`mailto:${site.contact.email}`} className="hover:text-olive">{site.contact.email}</a>
-                </dd>
-                <dd className="mt-3 flex gap-5 text-[12px] uppercase tracking-[0.16em] text-charcoal/60">
-                  {site.social.map((s) => (
-                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-charcoal">
-                      {s.label}
+              <hr className="my-12 border-ivory/15" />
+
+              <p className="text-[clamp(1.7rem,2.6vw,2.4rem)] font-light leading-[1.2]">
+                For any questions or enquiries, fill in the form or email us and we&rsquo;ll be happy to help.
+              </p>
+              <ul className="mt-6 space-y-2 text-[17px] text-ivory/85">
+                <li>
+                  <a href={`mailto:${site.contact.email}`} className="break-words hover:text-taupe">
+                    {site.contact.email}
+                  </a>
+                </li>
+                <li className="text-ivory/60">{site.contact.address.join(", ")}</li>
+              </ul>
+              <ul className="mt-8 flex gap-5">
+                {site.social.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      className="block text-ivory/80 transition-colors hover:text-ivory"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        {socialIcons[s.label]}
+                      </svg>
                     </a>
-                  ))}
-                </dd>
-              </div>
-            </dl>
-          </Container>
-        </section>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-        {/* Form + image */}
-        <section aria-labelledby="enquiry-title" className="border-t border-charcoal/10 bg-white py-24 md:py-32">
-          <Container>
-            <div className="grid gap-16 lg:grid-cols-12">
-              <Reveal className="lg:col-span-5">
-                <Label className="text-olive">Send a message</Label>
-                <h2 id="enquiry-title" className="mt-8 font-serif text-[clamp(2.2rem,3.8vw,3.4rem)] font-light leading-[1.05]">
-                  How can we help?
-                </h2>
-                <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-charcoal/70">
-                  Looking to book? The quickest way is to request a consultation directly.
-                </p>
-                <ArrowLink href={site.bookingHref} className="mt-6">
-                  Book a consultation
-                </ArrowLink>
-                <Photo
-                  src="/images/treatment-vitamin.jpg"
-                  shot="Clinic lounge"
-                  alt="The clinic's treatment lounge"
-                  sizes="(min-width: 1024px) 35vw, 100vw"
-                  className="mt-14 hidden aspect-[4/5] lg:block"
-                />
-              </Reveal>
-              <Reveal delay={120} className="lg:col-span-6 lg:col-start-7">
-                <Suspense fallback={<ContactForm />}>
-                  <ContactFormFromParams searchParams={searchParams} />
-                </Suspense>
-              </Reveal>
-            </div>
-          </Container>
-        </section>
-
-        {/* Location */}
-        <section aria-labelledby="visit-title" className="py-24 md:py-32">
-          <Container>
-            <Reveal className="grid items-center gap-12 lg:grid-cols-12">
-              <Photo
-                src="/images/membership-member.jpg"
-                shot="Clinic interior"
-                alt="Inside the clinic"
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                className="aspect-[16/10] lg:col-span-7"
-              />
-              <div className="lg:col-span-4 lg:col-start-9">
-                <Label className="text-olive">Visit us</Label>
-                <h2 id="visit-title" className="mt-8 font-serif text-[clamp(2.2rem,3.8vw,3.4rem)] font-light leading-[1.05]">
-                  A calm, private space.
-                </h2>
-                <p className="mt-6 text-[15px] leading-relaxed text-charcoal/70">
-                  Our clinic is designed for unhurried care, with private suites and a quiet lounge. Directions and
-                  parking details are sent with every appointment confirmation.
-                </p>
-                <ButtonLink href={site.bookingHref} className="mt-10">
-                  Book Consultation
-                </ButtonLink>
-              </div>
-            </Reveal>
-          </Container>
-        </section>
+            {/* Form */}
+            <section aria-label="Send us a message" className="lg:col-span-7 lg:col-start-6 lg:pt-16 xl:col-span-7 xl:col-start-6">
+              <Suspense fallback={<ContactForm />}>
+                <ContactFormFromParams searchParams={searchParams} />
+              </Suspense>
+            </section>
+          </div>
+        </Container>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

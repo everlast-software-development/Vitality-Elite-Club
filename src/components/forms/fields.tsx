@@ -8,8 +8,14 @@ import type { Option, OptionGroup } from "@/data/forms";
 const control =
   "peer block w-full border-0 border-b border-charcoal/25 bg-transparent px-0 py-3 text-[16px] text-charcoal placeholder:text-charcoal/35 transition-colors focus:border-charcoal focus:outline-none focus:ring-0 aria-[invalid=true]:border-[#9a4a3a]";
 
+/** Boxed fields for dark pages (the contact page). */
+const boxed =
+  "mt-3 block w-full border border-ivory/10 bg-ivory/[0.04] px-4 py-4 text-[16px] text-ivory placeholder:text-ivory/30 transition-colors focus:border-ivory/45 focus:bg-ivory/[0.06] focus:outline-none aria-[invalid=true]:border-[#e09a87]";
+
 type BaseProps = {
   name: string;
+  /** Boxed, light-on-dark styling. */
+  dark?: boolean;
   label: string;
   error?: string;
   hint?: string;
@@ -17,21 +23,21 @@ type BaseProps = {
   className?: string;
 };
 
-function FieldShell({ name, label, error, hint, required, className = "", children }: BaseProps & { children: ReactNode }) {
+function FieldShell({ name, label, error, hint, required, dark, className = "", children }: BaseProps & { children: ReactNode }) {
   return (
     <div className={className}>
-      <label htmlFor={name} className="block text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal/60">
+      <label htmlFor={name} className={`block text-[11px] font-medium uppercase tracking-[0.2em] ${dark ? "text-ivory/70" : "text-charcoal/60"}`}>
         {label}
-        {!required && <span className="ml-2 normal-case tracking-normal text-charcoal/40">(optional)</span>}
+        {!required && !dark && <span className="ml-2 normal-case tracking-normal text-charcoal/40">(optional)</span>}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${name}-hint`} className="mt-2 text-[12px] text-charcoal/50">
+        <p id={`${name}-hint`} className={`mt-2 text-[12px] ${dark ? "text-ivory/45" : "text-charcoal/50"}`}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${name}-error`} className="mt-2 text-[13px] text-[#9a4a3a]">
+        <p id={`${name}-error`} className={`mt-2 text-[13px] ${dark ? "text-[#e09a87]" : "text-[#9a4a3a]"}`}>
           {error}
         </p>
       )}
@@ -49,7 +55,7 @@ export function TextField({
   defaultValue,
   ...props
 }: BaseProps & { type?: string; autoComplete?: string; defaultValue?: string }) {
-  const { name, error, hint, required } = props;
+  const { name, error, hint, required, dark } = props;
   return (
     <FieldShell {...props}>
       <input
@@ -61,14 +67,14 @@ export function TextField({
         required={required}
         aria-invalid={!!error}
         aria-describedby={describedBy(name, error, hint)}
-        className={control}
+        className={dark ? boxed : control}
       />
     </FieldShell>
   );
 }
 
 export function TextArea({ defaultValue, rows = 4, ...props }: BaseProps & { defaultValue?: string; rows?: number }) {
-  const { name, error, hint, required } = props;
+  const { name, error, hint, required, dark } = props;
   return (
     <FieldShell {...props}>
       <textarea
@@ -79,7 +85,7 @@ export function TextArea({ defaultValue, rows = 4, ...props }: BaseProps & { def
         required={required}
         aria-invalid={!!error}
         aria-describedby={describedBy(name, error, hint)}
-        className={`${control} resize-y`}
+        className={`${dark ? boxed : control} resize-y`}
       />
     </FieldShell>
   );
@@ -241,10 +247,10 @@ export function SubmitButton({ children }: { children: ReactNode }) {
   );
 }
 
-export function FormErrorSummary({ count }: { count: number }) {
+export function FormErrorSummary({ count, dark }: { count: number; dark?: boolean }) {
   if (!count) return null;
   return (
-    <p role="alert" className="border-l-2 border-[#9a4a3a] pl-4 text-[14px] text-[#9a4a3a]">
+    <p role="alert" className={`border-l-2 pl-4 text-[14px] ${dark ? "border-[#e09a87] text-[#e09a87]" : "border-[#9a4a3a] text-[#9a4a3a]"}`}>
       {count === 1 ? "Please correct the highlighted field." : `Please correct the ${count} highlighted fields.`}
     </p>
   );
