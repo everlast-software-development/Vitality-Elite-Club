@@ -1,4 +1,3 @@
-import { membershipTiers } from "./membership";
 import { treatmentCategories } from "./treatments";
 
 export type Option = { value: string; label: string };
@@ -14,17 +13,13 @@ export const interestGroups: OptionGroup[] = [
       ...c.treatments.map((t) => ({ value: `treatment:${t.slug}`, label: t.name })),
     ],
   })),
-  {
-    label: "Membership",
-    options: membershipTiers.map((t) => ({ value: `membership:${t.slug}`, label: `${t.name}` })),
-  },
 ];
 
 export const interestValues = new Set(interestGroups.flatMap((g) => g.options.map((o) => o.value)));
 
-/** Maps ?treatment= / ?membership= from booking links to a select value. */
-export function interestFromParams(treatment: string | null, membership: string | null) {
-  const v = membership ? `membership:${membership}` : treatment ? `treatment:${treatment}` : "";
+/** Maps ?treatment= from booking links to a select value. */
+export function interestFromParams(treatment: string | null) {
+  const v = treatment ? `treatment:${treatment}` : "";
   return interestValues.has(v) ? v : "";
 }
 
@@ -42,7 +37,6 @@ export const preferredTimes: Option[] = [
 export const contactSubjects: Option[] = [
   { value: "general", label: "General enquiry" },
   { value: "treatments", label: "Treatments" },
-  { value: "membership", label: "Membership" },
   { value: "shop", label: "Shop & products" },
   { value: "existing", label: "Existing appointment" },
   { value: "press", label: "Press & partnerships" },

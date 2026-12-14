@@ -12,7 +12,7 @@ import { site } from "@/data/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Science meets a more personal approach to wellness. Meet the clinic, the standards we hold ourselves to, and the team behind Vitality Elite Club.",
+    "Vitality Elite Club is a sanctuary for premium care, personalised attention and transformative results — our story, mission and standards.",
 };
 
 export default function AboutPage() {
@@ -38,14 +38,14 @@ export default function AboutPage() {
                 <Label className="hero-in text-olive">About us</Label>
                 <h1
                   id="about-title"
-                  className="hero-in mt-8 font-serif text-[clamp(3rem,6vw,6rem)] font-light leading-[0.98]"
+                  className="hero-in mt-8 font-serif text-[clamp(3rem,6vw,6rem)] font-light leading-[1.18]"
                   style={{ animationDelay: "120ms" }}
                 >
-                  Science meets a more <em>personal</em> approach to wellness.
+                  About Vitality <em>Elite Club.</em>
                 </h1>
                 <p className="hero-in mt-10 max-w-md text-[16px] leading-relaxed text-charcoal/70" style={{ animationDelay: "240ms" }}>
-                  A private clinic for longevity and wellbeing, built around clinical care, honest science and the
-                  time to get to know you.
+                  True wellness goes beyond routine health. It is a lifestyle of energy, balance and vitality — and our
+                  club is built around it.
                 </p>
                 <div className="hero-in mt-10 flex flex-wrap items-center gap-8" style={{ animationDelay: "320ms" }}>
                   <ButtonLink href={site.bookingHref}>Book Consultation</ButtonLink>
@@ -85,7 +85,7 @@ export default function AboutPage() {
               <Reveal className="lg:col-span-5">
                 <Label className="text-olive">Our story</Label>
                 <h2 id="story-title" className="sr-only">Our story</h2>
-                <blockquote className="mt-8 font-serif text-[clamp(2.2rem,3.8vw,3.6rem)] font-light italic leading-[1.1]">
+                <blockquote className="mt-8 font-serif text-[clamp(2.2rem,3.8vw,3.6rem)] font-light italic leading-[1.18]">
                   &ldquo;{story.quote}&rdquo;
                 </blockquote>
               </Reveal>
@@ -103,7 +103,7 @@ export default function AboutPage() {
           <Container>
             <Reveal className="max-w-3xl">
               <Label className="text-olive">What we believe</Label>
-              <h2 id="beliefs-title" className="mt-8 font-serif text-[clamp(2.4rem,4.6vw,4.4rem)] font-light leading-[1.02]">
+              <h2 id="beliefs-title" className="mt-8 font-serif text-[clamp(2.4rem,4.6vw,4.4rem)] font-light leading-[1.18]">
                 Four principles behind <em>every</em> appointment.
               </h2>
             </Reveal>
@@ -125,7 +125,7 @@ export default function AboutPage() {
             <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
               <Reveal className="lg:col-span-5">
                 <Label className="text-taupe">Our standards</Label>
-                <h2 id="standards-title" className="mt-8 font-serif text-[clamp(2.4rem,4.2vw,4rem)] font-light leading-[1.05]">
+                <h2 id="standards-title" className="mt-8 font-serif text-[clamp(2.4rem,4.2vw,4rem)] font-light leading-[1.18]">
                   Clinical care, <em>without compromise.</em>
                 </h2>
                 <p className="mt-8 max-w-md text-[16px] leading-relaxed text-ivory/70">
@@ -165,7 +165,7 @@ export default function AboutPage() {
             <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
               <Reveal className="lg:col-span-7">
                 <Label className="text-olive">The team</Label>
-                <h2 id="team-title" className="mt-8 font-serif text-[clamp(2.4rem,4.6vw,4.4rem)] font-light leading-[1.02]">
+                <h2 id="team-title" className="mt-8 font-serif text-[clamp(2.4rem,4.6vw,4.4rem)] font-light leading-[1.18]">
                   The people who will <em>know you by name.</em>
                 </h2>
               </Reveal>
@@ -219,7 +219,7 @@ export default function AboutPage() {
                 />
                 <div className="pt-4">
                   <Label className="text-olive">The clinic</Label>
-                  <h2 id="space-title" className="mt-6 font-serif text-[clamp(2rem,3.4vw,3rem)] font-light leading-[1.05]">
+                  <h2 id="space-title" className="mt-6 font-serif text-[clamp(2rem,3.4vw,3rem)] font-light leading-[1.18]">
                     A calm, private space to slow down.
                   </h2>
                   <p className="mt-5 max-w-md text-[15px] leading-relaxed text-charcoal/70">

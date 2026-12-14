@@ -1,28 +1,29 @@
 export const site = {
   name: "Vitality Elite Club",
-  announcement: "Founding memberships now open — limited places for 2027",
   bookingHref: "/book",
+  /** The medical centre behind the club. */
+  operator: "Everlast Wellness Medical Center",
   contact: {
-    email: "hello@vitalityeliteclub.com",
-    phone: "+00 000 000 0000",
-    address: ["Clinic address line 1", "City, Postcode"],
-    hours: "Mon – Sat, 8am – 8pm",
+    email: "customer.service@ewmc.ae",
+    phone: "+971 600 551 615",
+    address: ["446 Al Khaleej Al Arabi St", "Al Bateen, Abu Dhabi, UAE"],
+    /** Opening hours aren't listed on the current site; add them here when confirmed. */
+    hours: "Call or email us to book your session",
   },
   social: [
-    { label: "Instagram", href: "https://instagram.com" },
-    { label: "LinkedIn", href: "https://linkedin.com" },
-    { label: "YouTube", href: "https://youtube.com" },
+    { label: "Instagram", href: "https://www.instagram.com/everlastwellness/" },
+    { label: "Facebook", href: "https://www.facebook.com/everlastwellnessmc/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/everlastwellnessmc/" },
+    { label: "YouTube", href: "https://www.youtube.com/channel/UC8BxCEjG34knpcKLoFLNUgg" },
   ],
 };
 
 export type NavItem = { label: string; href: string; mega?: boolean };
 
 export const mainNav: NavItem[] = [
+  { label: "Home", href: "/" },
   { label: "Treatments", href: "/treatments", mega: true },
-  { label: "NAD+ Science", href: "/science" },
-  { label: "Membership", href: "/membership" },
   { label: "Shop", href: "/shop" },
-  { label: "About", href: "/about" },
-  { label: "Journal", href: "/journal" },
-  { label: "Contact", href: "/contact" },
+  { label: "About us", href: "/about" },
+  { label: "Contact us", href: "/contact" },
 ];

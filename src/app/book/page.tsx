@@ -12,7 +12,7 @@ import { site } from "@/data/site";
 export const metadata: Metadata = {
   title: "Book a Consultation",
   description:
-    "Request a consultation with our clinical team. Every treatment and membership at Vitality Elite Club begins with a conversation.",
+    "Request a consultation with our clinical team. Every treatment at Vitality Elite Club begins with a conversation.",
 };
 
 const expectations = [
@@ -25,10 +25,10 @@ function first(v: string | string[] | undefined) {
   return (Array.isArray(v) ? v[0] : v) ?? null;
 }
 
-/** Pre-selects the treatment or membership from booking links (?treatment= / ?membership=). */
+/** Pre-selects the treatment from booking links (?treatment=). */
 async function BookingFormFromParams({ searchParams }: { searchParams: PageProps<"/book">["searchParams"] }) {
   const sp = await searchParams;
-  const interest = interestFromParams(first(sp.treatment), first(sp.membership));
+  const interest = interestFromParams(first(sp.treatment));
   return <BookingForm key={interest} defaultInterest={interest} />;
 }
 
@@ -51,13 +51,13 @@ export default function BookPage({ searchParams }: PageProps<"/book">) {
             <div className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
               <Label className="hero-in text-olive">Book a consultation</Label>
               <h1
-                className="hero-in mt-8 font-serif text-[clamp(3rem,5.5vw,5.4rem)] font-light leading-[0.98]"
+                className="hero-in mt-8 font-serif text-[clamp(3rem,5.5vw,5.4rem)] font-light leading-[1.18]"
                 style={{ animationDelay: "120ms" }}
               >
                 Begin with a <em>conversation.</em>
               </h1>
               <p className="hero-in mt-8 max-w-md text-[16px] leading-relaxed text-charcoal/70" style={{ animationDelay: "240ms" }}>
-                Tell us a little about yourself and what you&rsquo;d like to discuss. Every treatment and membership
+                Tell us a little about yourself and what you&rsquo;d like to discuss. Every treatment
                 begins with a medical consultation.
               </p>
             </div>

@@ -27,7 +27,7 @@ export function BookingForm({ defaultInterest = "" }: { defaultInterest?: string
     return (
       <div ref={successRef} tabIndex={-1} role="status" className="py-10 outline-none">
         <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-olive">Request received</p>
-        <h2 className="mt-6 font-serif text-[clamp(2.4rem,4vw,3.6rem)] font-light leading-[1.05]">
+        <h2 className="mt-6 font-serif text-[clamp(2.4rem,4vw,3.6rem)] font-light leading-[1.18]">
           Thank you, {state.values?.firstName}.
         </h2>
         <p className="mt-6 max-w-md text-[16px] leading-relaxed text-charcoal/70">
