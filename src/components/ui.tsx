@@ -19,17 +19,17 @@ type ButtonProps = {
 };
 
 const variants = {
-  dark: "bg-charcoal text-ivory hover:bg-olive",
-  light: "bg-ivory text-charcoal hover:bg-beige",
-  "outline-dark": "border border-charcoal/30 text-charcoal hover:border-charcoal hover:bg-charcoal hover:text-ivory",
-  "outline-light": "border border-white/50 text-white hover:bg-white hover:text-charcoal",
+  dark: "bg-charcoal text-ivory",
+  light: "bg-ivory text-charcoal",
+  "outline-dark": "border border-charcoal/30 text-charcoal",
+  "outline-light": "btn-fill-light border border-white/50 text-white",
 };
 
 export function ButtonLink({ href, children, variant = "dark", className = "" }: ButtonProps) {
   return (
     <Link
       href={href}
-      className={`inline-flex h-12 items-center justify-center px-7 text-[12px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 ${variants[variant]} ${className}`}
+      className={`inline-flex h-12 items-center justify-center px-7 text-[12px] font-medium uppercase tracking-[0.18em] btn-fill ${variants[variant]} ${className}`}
     >
       {children}
     </Link>

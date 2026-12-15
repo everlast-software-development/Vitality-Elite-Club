@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { testimonials } from "@/data/content";
-import { Photo } from "../Photo";
+import { FULL_SCREEN, Photo } from "../Photo";
 import { Parallax } from "../motion/Parallax";
 import { Container, Label } from "../ui";
 
@@ -15,6 +15,7 @@ export function Testimonials() {
     <section aria-labelledby="testimonials-title" className="relative flex min-h-[90vh] items-center overflow-hidden bg-ink py-40 text-ivory">
       <Parallax className="absolute inset-x-0 -inset-y-[12%]" amount={10}>
         <Photo
+          sizes={FULL_SCREEN}
           src="/images/pillar-personalised.jpg"
           shot="Two people in quiet conversation, warm and unposed"
           alt=""

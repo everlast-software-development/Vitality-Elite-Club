@@ -240,7 +240,7 @@ export function SubmitButton({ children }: { children: ReactNode }) {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex h-14 w-full items-center justify-center bg-charcoal px-8 text-[12px] font-medium uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-olive disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+      className="btn-fill inline-flex h-14 w-full items-center justify-center bg-charcoal px-8 text-[12px] font-medium uppercase tracking-[0.18em] text-ivory disabled:cursor-wait disabled:opacity-70 sm:w-auto"
     >
       {pending ? "Sending…" : children}
     </button>

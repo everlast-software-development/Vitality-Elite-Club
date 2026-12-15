@@ -73,6 +73,14 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
 
   return (
     <>
+      {/* Behind the open Treatments menu, the page dims and softly blurs so the menu stands apart */}
+      <div
+        aria-hidden
+        onClick={() => setMegaOpen(false)}
+        className={`fixed inset-0 z-40 hidden bg-ink/45 backdrop-blur-[6px] transition-[opacity,visibility] duration-500 ease-[cubic-bezier(.2,.6,.2,1)] xl:block ${
+          megaOpen ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      />
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[transform,opacity] ease-[cubic-bezier(0.16,1,0.3,1)] focus-within:translate-y-0 focus-within:opacity-100 ${
           hidden && !megaOpen && !mobileOpen
@@ -133,10 +141,8 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
             <div className="flex items-center gap-4">
               <Link
                 href={site.bookingHref}
-                className={`hidden h-11 items-center px-6 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-700 sm:inline-flex ${
-                  solid
-                    ? "bg-ivory text-charcoal hover:bg-beige"
-                    : "border border-white/60 hover:bg-white hover:text-charcoal"
+                className={`btn-fill hidden h-11 items-center px-6 text-[11px] font-medium uppercase tracking-[0.18em] sm:inline-flex ${
+                  solid ? "bg-ivory text-charcoal" : "border border-white/60"
                 }`}
               >
                 Book Consultation
@@ -159,7 +165,7 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
           <div
             id="mega-treatments"
             onMouseEnter={openMega}
-            className={`absolute inset-x-0 top-full hidden border-t border-charcoal/10 bg-ivory text-charcoal transition-all duration-500 ease-[cubic-bezier(.2,.6,.2,1)] xl:block ${
+            className={`absolute inset-x-0 top-full hidden border-t border-charcoal/10 bg-ivory text-charcoal shadow-[0_40px_80px_-30px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[cubic-bezier(.2,.6,.2,1)] xl:block ${
               megaOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
             }`}
           >
@@ -306,7 +312,7 @@ export function Header({ overlay = true, bookingBar = true }: Props) {
           <Link
             href={site.bookingHref}
             onClick={() => setMobileOpen(false)}
-            className="mt-10 flex h-12 w-full items-center justify-center bg-charcoal text-[12px] font-medium uppercase tracking-[0.18em] text-ivory"
+            className="btn-fill mt-10 flex h-12 w-full items-center justify-center bg-charcoal text-[12px] font-medium uppercase tracking-[0.18em] text-ivory"
           >
             Book Consultation
           </Link>

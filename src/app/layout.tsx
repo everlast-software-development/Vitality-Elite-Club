@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Instrument_Sans, Prata } from "next/font/google";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { ScrollBar } from "@/components/ScrollBar";
+import { StorePricesProvider } from "@/components/StorePrices";
+import { getStorePrices } from "@/data/store-prices";
 import "./globals.css";
 
 // Prata ships in one weight and no italic, so headings set in "light" render at 400.
@@ -29,6 +32,11 @@ export const metadata: Metadata = {
     "Premium IV NAD+ therapy and wellness. A more considered approach to cellular health and healthy ageing.",
 };
 
+/** The store's current prices (cached, refreshed every 15 minutes) for the sections that render in the browser. */
+async function StorePrices({ children }: { children: React.ReactNode }) {
+  return <StorePricesProvider prices={await getStorePrices()}>{children}</StorePricesProvider>;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} antialiased`}>
@@ -39,7 +47,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {"history.scrollRestoration='manual';if(!location.hash)window.scrollTo(0,0);"}
         </Script>
         <SmoothScroll />
-        {children}
+        <ScrollBar />
+        <StorePrices>{children}</StorePrices>
       </body>
     </html>
   );

@@ -16,7 +16,7 @@ function SendButton() {
     <button
       type="submit"
       disabled={pending}
-      className="flex h-16 w-full items-center justify-center border border-ivory/70 text-[13px] font-medium uppercase tracking-[0.14em] text-ivory transition-colors duration-300 hover:bg-ivory hover:text-ink disabled:cursor-wait disabled:opacity-60"
+      className="btn-fill btn-fill-light flex h-16 w-full items-center justify-center border border-ivory/70 text-[13px] font-medium uppercase tracking-[0.14em] text-ivory disabled:cursor-wait disabled:opacity-60"
     >
       {pending ? "Sending…" : "Send message"}
     </button>

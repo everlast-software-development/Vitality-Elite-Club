@@ -24,7 +24,7 @@ export default function ShopPage() {
               </h1>
             </div>
             <p className="max-w-sm text-[15px] leading-relaxed text-charcoal/70 md:pb-2">
-              Choose a club to see its drips. Single sessions and packages, all given at our clinic after a
+              Every IV drip we offer, with single sessions and packages, all given at our clinic after a
               personal consultation.
             </p>
           </BlurReveal>

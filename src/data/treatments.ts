@@ -1,4 +1,4 @@
-import { clubs, productsInClub } from "./products";
+import { clubs, productsInClub, type Club } from "./products";
 
 export type Treatment = { slug: string; name: string; duration: string };
 
@@ -11,7 +11,7 @@ export type TreatmentCategory = {
   shot: string;
   image?: string;
   /** Landscape photo for full-screen use. */
-  wide?: { src: string; position?: string; mirror?: boolean };
+  wide?: Club["wide"];
   treatments: Treatment[];
 };
 

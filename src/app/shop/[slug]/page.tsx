@@ -5,17 +5,18 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Photo } from "@/components/Photo";
 import { ProductCard } from "@/components/ProductCard";
+import { PackagePicker } from "@/components/shop/PackagePicker";
 import { Reveal } from "@/components/Reveal";
 import { Faq } from "@/components/sections/Faq";
-import { ArrowLink, ButtonLink, Container, Label } from "@/components/ui";
-import { categoryTitle, formatAed, getProduct, products } from "@/data/products";
-import { site } from "@/data/site";
+import { ArrowLink, Container, Label } from "@/components/ui";
+import { categoryTitle, getProduct, products as written } from "@/data/products";
+import { getLiveProducts } from "@/data/store-prices";
 
 // Every product is prerendered at build time, so there is no shared shell to stream into.
 export const instant = false;
 
 export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+  return written.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
@@ -40,11 +41,11 @@ function Bullets({ items }: { items: string[] }) {
 
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   const { slug } = await params;
-  const p = getProduct(slug);
-  if (!p) notFound();
+  if (!getProduct(slug)) notFound();
+  const products = await getLiveProducts();
+  const p = products.find((d) => d.slug === slug)!;
 
   const club = p.clubs[0];
-  const bookHref = `${site.bookingHref}?treatment=${p.slug}`;
   const related = products.filter((r) => r.clubs.some((c) => p.clubs.includes(c)) && r.slug !== p.slug);
   const more = (related.length >= 4 ? related : [...related, ...products.filter((r) => r.slug !== p.slug && !related.includes(r))]).slice(0, 4);
 
@@ -73,34 +74,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
 
               <p className="mt-8 text-[16px] leading-relaxed text-charcoal/75">{p.description}</p>
 
-              {/* Session packages */}
-              <div className="mt-10">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-charcoal/55">Sessions &amp; pricing</p>
-                <ul className="mt-4 divide-y divide-charcoal/10 border-y border-charcoal/10">
-                  {p.packages.map((k) => (
-                    <li key={k.sessions} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
-                      <span className="font-serif text-[22px]">
-                        {k.sessions} {k.sessions === 1 ? "session" : "sessions"}
-                      </span>
-                      <span className="text-right">
-                        <span className="font-serif text-[22px]">{formatAed(k.total)}</span>
-                        {k.sessions === 1 && p.compareAt && (
-                          <s className="ml-2 text-[14px] text-charcoal/40">{formatAed(p.compareAt)}</s>
-                        )}
-                        {k.sessions > 1 && (
-                          <span className="block text-[13px] text-charcoal/55">{formatAed(k.perSession)} per session</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-[13px] text-charcoal/55">Session time: {p.duration} · At our clinic</p>
-              </div>
-
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href={bookHref} className="flex-1">Book now</ButtonLink>
-                <ButtonLink href={`/contact?subject=shop&product=${p.slug}`} variant="outline-dark" className="flex-1">Ask a question</ButtonLink>
-              </div>
+              <PackagePicker product={p} />
             </Reveal>
           </div>
         </Container>

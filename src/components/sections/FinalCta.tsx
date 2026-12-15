@@ -1,5 +1,5 @@
 import { site } from "@/data/site";
-import { Photo } from "../Photo";
+import { FULL_SCREEN, Photo } from "../Photo";
 import { Parallax } from "../motion/Parallax";
 import { SplitReveal } from "../motion/SplitReveal";
 import { Reveal } from "../Reveal";
@@ -11,6 +11,7 @@ export function FinalCta() {
     <section aria-labelledby="cta-title" className="relative flex min-h-[85vh] items-center overflow-hidden bg-ink text-ivory">
       <Parallax className="absolute inset-x-0 -inset-y-[14%]">
         <Photo
+          sizes={FULL_SCREEN}
           src="/images/final-cta.jpg"
           shot="Wide, cinematic — figure walking into soft evening light by the sea"
           alt="Evening light over a calm coastline"

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { Photo } from "../Photo";
+import { FULL_SCREEN, Photo } from "../Photo";
 import { Logo } from "../ui";
 
 /** The intro plays once per page load, not again on client-side navigations back home. */
@@ -145,7 +145,7 @@ export function Hero() {
           {/* The same stack as the hero below, so the hand-over is invisible. */}
           <div data-intro-window className="absolute inset-0 overflow-hidden opacity-0">
             <div data-intro-img className="h-full w-full will-change-transform">
-              <Photo src={HERO_IMAGE} shot={HERO_SHOT} alt="" tone="dark" priority caption="top" position={HERO_POSITION} className={`h-full w-full ${HERO_POS_VARS}`} />
+              <Photo src={HERO_IMAGE} shot={HERO_SHOT} alt="" tone="dark" priority sizes={FULL_SCREEN} caption="top" position={HERO_POSITION} className={`h-full w-full ${HERO_POS_VARS}`} />
             </div>
             <div className={`absolute inset-0 ${HERO_GRADIENT}`} />
             <div className="fade-bottom [--fade:35%]" />
@@ -165,6 +165,7 @@ export function Hero() {
               alt="A client relaxing during an IV drip in a calm, sunlit treatment suite"
               tone="dark"
               priority
+              sizes={FULL_SCREEN}
               caption="top"
               position={HERO_POSITION}
               className={`h-full w-full ${HERO_POS_VARS}`}

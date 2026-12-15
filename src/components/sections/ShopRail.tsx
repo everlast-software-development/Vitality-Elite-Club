@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { featuredProducts } from "@/data/products";
+import { useProducts } from "../StorePrices";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { BlurReveal } from "../motion/BlurReveal";
 import { StaggerReveal } from "../motion/StaggerReveal";
@@ -12,6 +12,7 @@ import { ArrowLink, Container, Label } from "../ui";
 export function ShopRail() {
   const rail = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
+  const featuredProducts = useProducts().filter((p) => p.featured);
 
   // The dividers between the cards grow from the top, one after another, as the rail comes into view.
   useGSAP(

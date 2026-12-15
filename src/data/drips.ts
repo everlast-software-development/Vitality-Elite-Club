@@ -19,17 +19,20 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "nad-iv-therapy"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "nad-iv-therapy-package"
       },
       {
         "sessions": 12,
         "perSession": 708.25,
-        "total": 8499
+        "total": 8499,
+        "store": "nad-iv-mega-year"
       }
     ],
     "duration": "120 – 180 min",
@@ -98,12 +101,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "energy-weight-loss-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "energy-weight-loss-drip-packagess-iv-drip-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -187,7 +192,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "memory-boost-focus-drip"
       }
     ],
     "duration": "120 – 180 min",
@@ -272,12 +278,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "immune-hydration-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "immune-hydration-drip-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -353,7 +361,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "srhd-iv-drip-surgery-recovery"
       }
     ],
     "duration": "120 – 180 min",
@@ -457,7 +466,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "antistress-relax-iv-drip"
       }
     ],
     "duration": "120 – 180 min",
@@ -542,7 +552,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "liver-detox-drip"
       }
     ],
     "duration": "120 – 180 min",
@@ -625,12 +636,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "gut-cleanse-acne-cure-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "gut-cleanse-acne-cure-drip-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -710,12 +723,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "men-power-iv-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "alpha-boost-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -811,12 +826,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "women-health-fertility-iv-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "women-health-fertility-iv-drip-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -908,12 +925,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "hair-nail-skin-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "hair-nail-skin-drip-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -1004,12 +1023,14 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 799,
-        "total": 799
+        "total": 799,
+        "store": "skin-fast-glow-drip"
       },
       {
         "sessions": 3,
         "perSession": 733,
-        "total": 2199
+        "total": 2199,
+        "store": "skin-fast-glow-drip-package"
       }
     ],
     "duration": "120 – 180 min",
@@ -1082,7 +1103,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 1499,
-        "total": 1499
+        "total": 1499,
+        "store": "nad-anti-aging-drip"
       }
     ],
     "duration": "120 – 180 min",
@@ -1167,7 +1189,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 1499,
-        "total": 1499
+        "total": 1499,
+        "store": "nad-anti-aging-drip"
       }
     ],
     "duration": "120 – 180 min",
@@ -1247,7 +1270,8 @@ export const drips: Product[] = [
       {
         "sessions": 1,
         "perSession": 1499,
-        "total": 1499
+        "total": 1499,
+        "store": "nad-anti-aging-drip"
       }
     ],
     "duration": "120 – 180 min",
@@ -1326,7 +1350,8 @@ export const drips: Product[] = [
       {
         "sessions": 3,
         "perSession": 1446,
-        "total": 4399
+        "total": 4399,
+        "store": "iv-nad-hair-nail-and-skin-iv-drip-bundle"
       }
     ],
     "duration": "120 – 180 min",
@@ -1410,7 +1435,8 @@ export const drips: Product[] = [
       {
         "sessions": 3,
         "perSession": 1446,
-        "total": 4399
+        "total": 4399,
+        "store": "iv-nad-skin-fast-glow-iv-drip-bundle"
       }
     ],
     "duration": "120 – 180 min",
@@ -1494,7 +1520,8 @@ export const drips: Product[] = [
       {
         "sessions": 3,
         "perSession": 1446,
-        "total": 4399
+        "total": 4399,
+        "store": "iv-nad-gut-cleanse-acne-cure-iv-drip-bundle"
       }
     ],
     "duration": "120 – 180 min",
@@ -1578,7 +1605,8 @@ export const drips: Product[] = [
       {
         "sessions": 3,
         "perSession": 1446,
-        "total": 4399
+        "total": 4399,
+        "store": "iv-nad-women-health-fertility-iv-drip-bundle"
       }
     ],
     "duration": "120 – 180 min",

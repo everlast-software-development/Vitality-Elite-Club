@@ -1,6 +1,8 @@
 export const site = {
   name: "Vitality Elite Club",
   bookingHref: "/book",
+  /** The online store where drips are bought (Everlast Wellness, WooCommerce). */
+  storeHref: "https://everlastwellness.store",
   /** The medical centre behind the club. */
   operator: "Everlast Wellness Medical Center",
   contact: {

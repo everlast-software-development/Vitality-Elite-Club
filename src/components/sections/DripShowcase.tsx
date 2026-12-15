@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { clubSummary, formatAed } from "@/data/products";
+import { useProducts } from "../StorePrices";
 import { EXPAND_FROM, treatmentCategories } from "@/data/treatments";
-import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { Photo } from "../Photo";
+import { gsap, MOTION_OK, Observer, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { getLenis } from "../motion/SmoothScroll";
+import { FULL_SCREEN, Photo } from "../Photo";
 
 /** Every club, in the grid's order, starting with the grid card that opens out. */
 const slides = [
@@ -17,10 +19,11 @@ const slides = [
  * The Aesthetic Club card in the treatments grid opens out to fill the screen: this
  * section is pulled up so its first frame sits exactly over that card, then grows
  * while the rest of the grid scrolls away. The screen then holds while each therapy
- * takes its turn, with a marker on the right showing how far through you are.
+ * takes its turn, while the site's scrollbar turns into one mark per club to show where you are.
  */
 export function DripShowcase() {
   const ref = useRef<HTMLElement>(null);
+  const live = useProducts();
 
   useGSAP(
     () => {
@@ -36,8 +39,11 @@ export function DripShowcase() {
         const grid = document.querySelector<HTMLElement>("[data-expand-section]");
         const imgs = gsap.utils.toArray<HTMLElement>("[data-img]");
         const texts = gsap.utils.toArray<HTMLElement>("[data-text]");
-        const dots = gsap.utils.toArray<HTMLElement>("[data-dot]");
-        const setActive = (n: number) => dots.forEach((d, i) => d.toggleAttribute("data-active", i === n));
+        // The site's scrollbar turns into one mark per club while the clubs hold the page (see ScrollBar).
+        const announce = (active: number | null) =>
+          window.dispatchEvent(
+            new CustomEvent("showcase:clubs", { detail: active === null ? null : { count: slides.length, active } }),
+          );
 
         /*
          * Slide changes are timed, not tied to the scroll position: crossing a slide's mark
@@ -49,7 +55,6 @@ export function DripShowcase() {
           if (n === current) return;
           const prev = current;
           current = n;
-          setActive(Math.max(0, n));
           const img = Math.max(0, n);
           imgs.forEach((el, i) => {
             if (i === img && i > 0) {
@@ -152,6 +157,20 @@ export function DripShowcase() {
         // hand-off itself (see onToggle), where the card is pinned exactly where it will be.
         let box = cardBox();
         const start = box;
+        // How the card shows its photo right now: its crop, and its hover zoom if the pointer is on
+        // it. The stand-in starts with exactly this, then eases to the full-screen crop as it grows,
+        // so the photo never jumps inside the frame at the hand-off.
+        const firstImg = imgs[0];
+        const firstInner = firstImg?.querySelector<HTMLElement>("[data-img-inner]") ?? null;
+        const look = { crop: "50% 50%", zoom: 1 };
+        const readCard = () => {
+          const photo = card?.querySelector("img");
+          if (!photo) return;
+          look.crop = getComputedStyle(photo).objectPosition || "50% 50%";
+          const t = photo.parentElement ? getComputedStyle(photo.parentElement).transform : "none";
+          look.zoom = t && t !== "none" ? new DOMMatrix(t).a : 1;
+        };
+        readCard();
         gsap.set("[data-frame]", { ...start, autoAlpha: expand ? 0 : 1 });
         gsap.set("[data-card-skin]", { autoAlpha: expand ? 1 : 0 });
         gsap.set("[data-shade]", { autoAlpha: expand ? 0 : 1 });
@@ -159,23 +178,39 @@ export function DripShowcase() {
         gsap.set(texts, { autoAlpha: 0 });
 
         let settled = false;
+        // The grid's cards slide up into place as they reveal. Before the card is measured or the
+        // stand-in takes over, put them where they finish, so the two always line up exactly.
+        const settle = () => {
+          if (!expand || settled) return;
+          settled = true;
+          const cards = grid ? gsap.utils.toArray<HTMLElement>("[data-stagger]", grid) : [];
+          gsap.killTweensOf(cards);
+          gsap.set(cards, { opacity: 1, y: 0, filter: "none" });
+        };
+        // Holds the page on the clubs (set up below, once the timeline exists).
+        let gate: (p: number) => void = () => {};
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: section,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.6,
+            // The page only moves through this section in timed glides (see hold() below), so the
+            // scene follows the scroll exactly rather than trailing behind it.
+            scrub: true,
             invalidateOnRefresh: true,
             // Time after the opening grow; each therapy owns one unit, switching half-way between.
             onRefresh: () => {
               box = cardBox();
+              readCard();
             },
             onToggle: (self) => {
               running = self.isActive;
               // Entering from above: the grid is now pinned, so the card on screen is exactly
               // where the stand-in has to start. Take that box and re-record the opening from it.
               if (expand && card && self.isActive && self.direction > 0) {
+                settle();
+                readCard();
                 const r = card.getBoundingClientRect();
                 const s = stage.getBoundingClientRect();
                 const seen = { top: r.top - s.top, left: r.left - s.left, width: r.width, height: r.height };
@@ -187,16 +222,9 @@ export function DripShowcase() {
               }
             },
             onUpdate: (self) => {
-              // The stand-in takes over from the card the moment the opening begins. If the
-              // grid's cards are still sliding into place, or haven't started (a fast scroll), put
-              // them in place now,
-              // so the card is where the stand-in is and the two never show apart.
-              if (expand && self.progress > 0 && !settled) {
-                settled = true;
-                const cards = grid ? gsap.utils.toArray<HTMLElement>("[data-stagger]", grid) : [];
-                gsap.killTweensOf(cards);
-                gsap.set(cards, { opacity: 1, y: 0, filter: "none" });
-              }
+              // The stand-in takes over from the card the moment the opening begins.
+              if (self.progress > 0) settle();
+              gate(self.progress);
               const t = self.progress * tl.duration() - 1;
               show(expand && t < -0.25 ? -1 : Math.max(0, Math.min(slides.length - 1, Math.round(t))));
             },
@@ -214,6 +242,8 @@ export function DripShowcase() {
               0,
             )
             .to(Array.from(document.querySelectorAll("[data-expand-fade]")), { autoAlpha: 0, scale: 0.97, duration: 0.45, stagger: 0.04 }, 0)
+            .fromTo(firstImg, { "--crop": () => look.crop }, { "--crop": "50% 50%", duration: 1, ease: "power2.inOut" }, 0)
+            .fromTo(firstInner, { scale: () => look.zoom }, { scale: 1, duration: 1, ease: "power2.inOut" }, 0)
             .to("[data-card-skin]", { autoAlpha: 0, duration: 0.3 }, 0.05)
             .to("[data-shade]", { autoAlpha: 1, duration: 0.5 }, 0.5)
             .to("[data-ui]", { autoAlpha: 1, duration: 0.35 }, 0.7);
@@ -226,7 +256,188 @@ export function DripShowcase() {
         // Scroll room for each therapy after the opening (same length as before); the changes
         // themselves are played by show() above.
         tl.to({}, { duration: slides.length - 0.1 }, 1);
-        setActive(0);
+
+        /*
+         * One club per swipe. Once the clubs are reached, the page holds still and each swipe,
+         * wheel flick or arrow key glides exactly one club on, however hard it was. Past the
+         * first or the last club, the page lets go and scrolls on as usual.
+         */
+        const last = slides.length - 1;
+        const clubProgress = (n: number) => (1 + n) / tl.duration(); // where club n is centred
+        const scrollFor = (p: number) => {
+          const st = tl.scrollTrigger!;
+          return st.start + p * (st.end - st.start);
+        };
+        let held = false; // the page is held on a club
+        let gliding = false; // a step (or the release) is under way
+        let at = 0; // the club the page is held on
+        let quietUntil = 0;
+        let prevProgress = 0;
+        let lastWheel = 0;
+        let lastDelta = 0;
+        let lastDir = 0;
+        let pressUsed = false; // a finger on the screen moves one club, however far it travels
+        let dragging = false; // the scrollbar's thumb is being dragged
+
+        const easeOut = (k: number) => 1 - Math.pow(1 - k, 3);
+        const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+        const glide = (y: number, done?: () => void, duration = 0.9, easing = easeOut) => {
+          const lenis = getLenis();
+          if (!lenis) return;
+          gliding = true;
+          lenis.scrollTo(y, {
+            force: true,
+            duration,
+            easing,
+            onComplete: () => {
+              gliding = false;
+              quietUntil = performance.now() + 120;
+              done?.();
+            },
+          });
+        };
+        // `opening`: arriving from the grid, so the glide plays the card opening out to the first club.
+        const hold = (n: number, opening = false) => {
+          const lenis = getLenis();
+          if (!lenis) return;
+          held = true;
+          at = n;
+          announce(n);
+          lenis.stop(); // also stops the flick that brought us here
+          steps.enable();
+          if (opening) {
+            // A flick can carry the page a little past the mark within one frame, which would start
+            // the picture already grown. Put the page back on the mark and the picture back on the
+            // card in this same frame (before it is drawn), so the opening always starts from the card.
+            lenis.scrollTo(tl.scrollTrigger!.start, { immediate: true, force: true });
+            readCard();
+            tl.invalidate().progress(0);
+            prevProgress = 0;
+            glide(scrollFor(clubProgress(0)), undefined, 1.6, easeInOut);
+          }
+          else glide(scrollFor(clubProgress(n)));
+        };
+        const letGo = (down: boolean) => {
+          const st = tl.scrollTrigger!;
+          held = false;
+          steps.disable();
+          announce(null);
+          const release = () => getLenis()?.start();
+          if (down) glide(st.end + 2, release);
+          // Back up from the first club: the opening plays in reverse, the card settling into the grid.
+          else glide(st.start - 2, release, expand ? 1.4 : 1.1, expand ? easeInOut : easeOut);
+        };
+        const step = (dir: 1 | -1) => {
+          if (!held || gliding || performance.now() < quietUntil) return;
+          const n = at + dir;
+          if (n < 0) return letGo(false);
+          if (n > last) return letGo(true);
+          goTo(n);
+        };
+        const goTo = (n: number) => {
+          at = n;
+          announce(n);
+          glide(scrollFor(clubProgress(n)));
+        };
+        /*
+         * Called on every scroll update. The moment the section takes the screen (on desktop, the
+         * Aesthetic card centred in the grid), the page stops, whatever the speed of the scroll,
+         * and the opening plays as one timed move to the first club. From below, it stops on the
+         * last club.
+         */
+        gate = (p: number) => {
+          const prev = prevProgress;
+          prevProgress = p;
+          if (held || gliding || dragging || !getLenis()) return;
+          const first = clubProgress(0);
+          const lastAt = clubProgress(last);
+          if (p <= 0.0005 || p > lastAt + 0.001) return;
+          if (prev < first) return hold(0, expand);
+          hold(prev > lastAt ? last : Math.max(0, Math.min(last, Math.round(p * tl.duration() - 1))));
+        };
+
+        // A finger on the screen: one club per swipe, however far it travels.
+        const steps = Observer.create({
+          target: window,
+          type: "touch",
+          tolerance: 12,
+          preventDefault: true,
+          onPress: () => (pressUsed = false),
+          onUp: () => onSwipe(1),
+          onDown: () => onSwipe(-1),
+        });
+        steps.disable();
+        function onSwipe(dir: 1 | -1) {
+          if (pressUsed) return;
+          pressUsed = true;
+          step(dir);
+        }
+
+        /*
+         * The wheel. Scrolling on, slowly or steadily, keeps moving one club at a time, each step
+         * waiting for the last to finish so every club is seen. What doesn't count is the coast a
+         * hard flick leaves behind (a trackpad keeps sending ever-smaller wheel events for a second
+         * or more after the fingers lift): that never moves more than the one club the flick did.
+         * A new turn of the wheel shows as a pause, a change of direction, or input that grows or
+         * holds steady rather than fading away.
+         */
+        const onWheel = (e: WheelEvent) => {
+          if (!held) return;
+          e.preventDefault();
+          const now = performance.now();
+          const raw = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+          const d = Math.abs(raw);
+          const dir = Math.sign(raw);
+          const gap = now - lastWheel;
+          const prevD = lastDelta;
+          const prevDir = lastDir;
+          lastWheel = now;
+          lastDelta = d;
+          lastDir = dir;
+          if (!dir) return;
+          // Whatever arrives while a step plays belongs to the scroll that started it.
+          if (gliding || now < quietUntil) return;
+          const fresh = gap > 220 || dir !== prevDir || d > prevD + 1 || (d >= 40 && d >= prevD);
+          if (fresh) step(dir as 1 | -1);
+        };
+        window.addEventListener("wheel", onWheel, { passive: false });
+
+        // A mark on the scrollbar was clicked: go straight to that club.
+        const onGo = (e: Event) => {
+          const n = (e as CustomEvent<number>).detail;
+          if (held && !gliding && n !== at) goTo(n);
+        };
+        window.addEventListener("showcase:go", onGo);
+
+        // The scrollbar's thumb is dragged: let the page go while it moves, then hold the club it
+        // was left on (or let it scroll on, if it was left outside the clubs).
+        const onDrag = (e: Event) => {
+          if ((e as CustomEvent<string>).detail === "start") {
+            dragging = true;
+            gliding = false;
+            if (held) {
+              held = false;
+              steps.disable();
+              announce(null);
+            }
+            getLenis()?.start();
+            return;
+          }
+          dragging = false;
+          const p = tl.scrollTrigger!.progress;
+          prevProgress = p;
+          if (p <= 0.0005 || p > clubProgress(last) + 0.001) return;
+          hold(Math.max(0, Math.min(last, Math.round(p * tl.duration() - 1))));
+        };
+        window.addEventListener("scrollbar:drag", onDrag);
+        const onKey = (e: KeyboardEvent) => {
+          if (!held) return;
+          const dir = ["ArrowDown", "PageDown", " "].includes(e.key) ? 1 : ["ArrowUp", "PageUp"].includes(e.key) ? -1 : 0;
+          if (!dir) return;
+          e.preventDefault();
+          step(dir);
+        };
+        window.addEventListener("keydown", onKey);
         // Without the opening, the first club is on screen from the start.
         if (!expand) show(0);
 
@@ -245,6 +456,13 @@ export function DripShowcase() {
         }
 
         return () => {
+          steps.kill();
+          window.removeEventListener("keydown", onKey);
+          window.removeEventListener("wheel", onWheel);
+          window.removeEventListener("showcase:go", onGo);
+          window.removeEventListener("scrollbar:drag", onDrag);
+          announce(null);
+          if (held || gliding) getLenis()?.start();
           live = false;
           watcher.disconnect();
           window.clearTimeout(pending);
@@ -267,25 +485,33 @@ export function DripShowcase() {
       // Pulled up over the treatments grid, so let the pointer through to the cards beneath;
       // the copy and buttons opt back in with pointer-events-auto once they are visible.
       className="pointer-events-none relative z-10 bg-ink text-ivory motion-safe:h-[var(--showcase-h)]"
-      // One screen, plus the same scroll per club as before (420svh across a 4.9-unit timeline).
-      style={{ ["--showcase-h" as string]: `${Math.round(100 + (420 * (slides.length + 0.9)) / 4.9)}svh` }}
+      // One screen, plus a short stretch of scroll per club: the clubs move in timed steps, one per
+      // scroll (see the wheel handling above), so the length only sets how the scrollbar moves.
+      style={{ ["--showcase-h" as string]: `${Math.round(100 + 38 * (slides.length + 0.9))}svh` }}
     >
       <div data-stage className="pointer-events-none sticky top-0 h-svh min-h-[560px] overflow-hidden">
         {/* Photographs — the frame starts as the grid card and grows to the whole screen */}
         <div data-frame className="absolute inset-0 overflow-hidden">
           {slides.map((s, i) => (
-            <div key={s.slug} data-img className={`absolute inset-0 ${i ? "invisible opacity-0" : ""}`}>
+            <div
+              key={s.slug}
+              data-img
+              // Phones and tablets show a narrow strip of these wide photos, so each has its own crop
+              // that keeps the subject in view; wider screens show the photo centred.
+              style={{ ["--crop-phone" as string]: s.wide?.phone ?? "50% 50%" }}
+              className={`absolute inset-0 [--crop:var(--crop-phone)] lg:[--crop:50%_50%] ${i ? "invisible opacity-0" : ""}`}
+            >
               <div data-img-inner className="h-full w-full will-change-transform">
                 {/* Landscape photos, so they fill the wide screen with little cropped. */}
                 <Photo
                   src={s.wide?.src ?? s.image}
-                  position={s.wide?.position}
+                  position="var(--crop)"
                   mirror={s.wide?.mirror}
                   shot={s.shot}
                   alt=""
                   tone="dark"
                   caption="top"
-                  sizes="100vw"
+                  sizes={FULL_SCREEN}
                   className="h-full w-full"
                 />
               </div>
@@ -326,7 +552,7 @@ export function DripShowcase() {
           <div className="relative grid self-end md:self-auto">
             {slides.map((s, i) => {
               const firstTreatment = s.treatments[0];
-              const info = clubSummary(s.slug);
+              const info = clubSummary(s.slug, live);
               const shown = info.items.slice(0, 4);
               const more = info.items.length - shown.length;
               return (
@@ -359,18 +585,20 @@ export function DripShowcase() {
                     </div>
                   </dl>
 
-                  {/* The drips, with prices */}
-                  <ul className="mt-2">
-                    {shown.map((d, n) => (
-                      <li key={d.slug} className={n >= 3 ? "hidden md:block" : undefined}>
+                  {/* The drips, with prices, as cards that fill with ivory on hover */}
+                  <ul className="mt-4 grid grid-cols-2 gap-2">
+                    {shown.map((d) => (
+                      <li key={d.slug} className="flex">
                         <Link
                           href={`/shop/${d.slug}`}
-                          className="group flex items-baseline justify-between gap-4 border-b border-ivory/10 py-2.5 text-[13px] md:text-[14px]"
+                          className="btn-fill btn-fill-light group flex w-full flex-col justify-between gap-3 border border-ivory/15 bg-ivory/[0.06] p-3.5 text-ivory transition-colors duration-500 md:p-4"
                         >
-                          <span className="text-ivory/85 transition-colors group-hover:text-ivory">{d.name}</span>
-                          <span className="shrink-0 text-ivory/55 transition-colors group-hover:text-ivory">
-                            {d.price === null ? "On request" : formatAed(d.price)}
-                            <span aria-hidden className="ml-2 inline-block transition-transform group-hover:translate-x-1">→</span>
+                          <span className="line-clamp-2 text-[13px] leading-snug md:text-[14px]">{d.name}</span>
+                          <span className="flex items-center justify-between gap-2 text-[12px] md:text-[13px]">
+                            <span className="opacity-60 transition-opacity duration-500 group-hover:opacity-80">
+                              {d.price === null ? "On request" : formatAed(d.price)}
+                            </span>
+                            <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1">→</span>
                           </span>
                         </Link>
                       </li>
@@ -395,7 +623,7 @@ export function DripShowcase() {
                   <div className="mt-6 flex flex-wrap items-center gap-6">
                     <Link
                       href={`/book?treatment=${firstTreatment.slug}`}
-                      className="inline-flex h-11 items-center border border-ivory/60 px-7 text-[11px] uppercase tracking-[0.2em] transition-colors hover:bg-ivory hover:text-charcoal"
+                      className="btn-fill inline-flex h-11 items-center border border-ivory/60 px-7 text-[11px] uppercase tracking-[0.2em]"
                     >
                       Book
                     </Link>
@@ -410,16 +638,6 @@ export function DripShowcase() {
         </div>
 
         {/* Progress */}
-        <ol data-ui aria-hidden className="absolute right-4 top-1/2 z-[2] flex -translate-y-1/2 flex-col items-center gap-4 md:right-8">
-          {slides.map((s, i) => (
-            <li
-              key={s.slug}
-              data-dot
-              {...(i === 0 ? { "data-active": "" } : {})}
-              className="h-2 w-2 rounded-full border border-ivory/60 transition-all duration-500 data-[active]:h-3.5 data-[active]:w-3.5 data-[active]:bg-ivory data-[active]:shadow-[0_0_0_5px_rgba(245,242,236,0.12)]"
-            />
-          ))}
-        </ol>
       </div>
     </section>
   );

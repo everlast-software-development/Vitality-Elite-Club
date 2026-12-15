@@ -1,5 +1,11 @@
 import Image from "next/image";
 
+/**
+ * `sizes` for a photo that covers the whole screen. On a tall (portrait) screen a landscape photo is
+ * drawn far wider than the screen to fill its height, so it needs a wider copy than 100vw to stay sharp.
+ */
+export const FULL_SCREEN = "(orientation: portrait) 150vh, 100vw";
+
 type Props = {
   /** Path under /public. When missing, an art-directed placeholder is shown. */
   src?: string;
@@ -56,8 +62,9 @@ export function Photo({
             fill
             sizes={sizes}
             preload={priority}
-            // Serve the original file untouched — no resizing or re-compression.
-            unoptimized
+            // Resized to the screen (a phone never decodes a 4K original), at a quality high enough
+            // that the copy looks the same as the file.
+            quality={90}
             className={fit === "contain" ? "object-contain" : "object-cover"}
             style={{
               ...(position ? { objectPosition: position } : {}),

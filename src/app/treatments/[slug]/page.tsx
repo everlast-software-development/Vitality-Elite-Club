@@ -9,7 +9,8 @@ import { Reveal } from "@/components/Reveal";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { TreatmentCard } from "@/components/TreatmentCard";
 import { ArrowLink, ButtonLink, Container, Label } from "@/components/ui";
-import { formatAed, productsListedIn } from "@/data/products";
+import { formatAed } from "@/data/products";
+import { getLiveProducts } from "@/data/store-prices";
 import { site } from "@/data/site";
 import { consultationSteps, safetyNotes, sharedCautions } from "@/data/treatment-details";
 import { treatmentCategories } from "@/data/treatments";
@@ -39,7 +40,7 @@ export default async function ClubPage({ params }: PageProps<"/treatments/[slug]
   const { slug } = await params;
   const cat = getClub(slug);
   if (!cat) notFound();
-  const drips = productsListedIn(cat.slug);
+  const drips = (await getLiveProducts()).filter((d) => d.clubs.includes(cat.slug));
   const from = Math.min(...drips.map((d) => d.price ?? Infinity));
   const bookHref = `${site.bookingHref}?treatment=${cat.slug}`;
   const others = treatmentCategories.filter((c) => c.slug !== cat.slug).slice(0, 3);
