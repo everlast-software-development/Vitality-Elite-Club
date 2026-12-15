@@ -1,38 +1,5 @@
-import { treatmentCategories } from "./treatments";
-
 export type Option = { value: string; label: string };
 export type OptionGroup = { label: string; options: Option[] };
-
-/** What a visitor can book a consultation about. Values are "kind:slug". */
-export const interestGroups: OptionGroup[] = [
-  { label: "General", options: [{ value: "general", label: "Not sure yet — I'd like advice" }] },
-  ...treatmentCategories.map((c) => ({
-    label: c.title,
-    options: [
-      { value: `treatment:${c.slug}`, label: `${c.title} — any` },
-      ...c.treatments.map((t) => ({ value: `treatment:${t.slug}`, label: t.name })),
-    ],
-  })),
-];
-
-export const interestValues = new Set(interestGroups.flatMap((g) => g.options.map((o) => o.value)));
-
-/** Maps ?treatment= from booking links to a select value. */
-export function interestFromParams(treatment: string | null) {
-  const v = treatment ? `treatment:${treatment}` : "";
-  return interestValues.has(v) ? v : "";
-}
-
-export const appointmentTypes: Option[] = [
-  { value: "in-clinic", label: "In clinic" },
-  { value: "video", label: "Video call" },
-];
-
-export const preferredTimes: Option[] = [
-  { value: "morning", label: "Morning" },
-  { value: "afternoon", label: "Afternoon" },
-  { value: "evening", label: "Evening" },
-];
 
 export const contactSubjects: Option[] = [
   { value: "general", label: "General enquiry" },

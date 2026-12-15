@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type React from "react";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -8,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Container } from "@/components/ui";
 import { contactSubjects } from "@/data/forms";
 import { getProduct } from "@/data/products";
+import { treatmentCategories } from "@/data/treatments";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -17,14 +17,33 @@ export const metadata: Metadata = {
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
-/** Pre-fills the form from links such as /contact?subject=shop&product=nad-iv-therapy. */
+/** A club, or one drip in a club, named by its slug (from Book links: ?treatment=…). */
+function treatmentName(slug: string | null) {
+  if (!slug) return undefined;
+  for (const c of treatmentCategories) {
+    if (c.slug === slug) return `the ${c.title}`;
+    const t = c.treatments.find((t) => t.slug === slug);
+    if (t) return `the ${t.name}`;
+  }
+  return undefined;
+}
+
+/**
+ * Pre-fills the form from links such as /contact?subject=shop&product=nad-iv-therapy, or a Book
+ * link: /contact?subject=treatments&treatment=aesthetic-club.
+ */
 async function ContactFormFromParams({ searchParams }: { searchParams: PageProps<"/contact">["searchParams"] }) {
   const sp = await searchParams;
-  const subject = first(sp.subject);
   const product = getProduct(first(sp.product) ?? "");
+  const treatment = treatmentName(first(sp.treatment));
+  const subject = first(sp.subject) ?? (treatment ? "treatments" : null);
   const validSubject = contactSubjects.some((s) => s.value === subject) ? subject! : undefined;
-  const message = product ? `I have a question about the ${product.name}.` : undefined;
-  return <ContactForm key={`${validSubject}-${product?.slug}`} defaultSubject={validSubject} defaultMessage={message} />;
+  const message = product
+    ? `I have a question about the ${product.name}.`
+    : treatment
+      ? `I'd like to book a consultation for ${treatment}.`
+      : undefined;
+  return <ContactForm key={`${validSubject}-${product?.slug}-${treatment}`} defaultSubject={validSubject} defaultMessage={message} />;
 }
 
 const socialIcons: Record<string, React.ReactNode> = {
@@ -64,11 +83,8 @@ export default function ContactPage({ searchParams }: PageProps<"/contact">) {
                 Contact
               </h1>
               <p className="mt-8 text-[17px] leading-relaxed text-ivory/80">
-                You can request your consultation online: choose a treatment on the{" "}
-                <Link href={site.bookingHref} className="underline underline-offset-4 hover:text-taupe">
-                  Book page
-                </Link>
-                , pick a day and a time, and our team will confirm it with you. You can also call us on{" "}
+                To book your consultation, send us a message with the form and our team will arrange a
+                day and time with you. You can also call us on{" "}
                 <a href={tel} className="whitespace-nowrap hover:text-taupe">
                   {site.contact.phone}
                 </a>

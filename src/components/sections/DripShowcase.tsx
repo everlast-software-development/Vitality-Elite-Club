@@ -551,7 +551,6 @@ export function DripShowcase() {
 
           <div className="relative grid self-end md:self-auto">
             {slides.map((s, i) => {
-              const firstTreatment = s.treatments[0];
               const info = clubSummary(s.slug, live);
               const shown = info.items.slice(0, 4);
               const more = info.items.length - shown.length;
@@ -622,7 +621,7 @@ export function DripShowcase() {
 
                   <div className="mt-6 flex flex-wrap items-center gap-6">
                     <Link
-                      href={`/book?treatment=${firstTreatment.slug}`}
+                      href={`/contact?subject=treatments&treatment=${s.slug}`}
                       className="btn-fill inline-flex h-11 items-center border border-ivory/60 px-7 text-[11px] uppercase tracking-[0.2em]"
                     >
                       Book

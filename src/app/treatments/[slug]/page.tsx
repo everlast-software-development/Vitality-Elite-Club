@@ -42,7 +42,7 @@ export default async function ClubPage({ params }: PageProps<"/treatments/[slug]
   if (!cat) notFound();
   const drips = (await getLiveProducts()).filter((d) => d.clubs.includes(cat.slug));
   const from = Math.min(...drips.map((d) => d.price ?? Infinity));
-  const bookHref = `${site.bookingHref}?treatment=${cat.slug}`;
+  const bookHref = `${site.bookingHref}?subject=treatments&treatment=${cat.slug}`;
   const others = treatmentCategories.filter((c) => c.slug !== cat.slug).slice(0, 3);
 
   return (
