@@ -7,11 +7,12 @@ import {
   preferredTimes,
   type FormState,
 } from "@/data/forms";
+import { site } from "@/data/site";
 
 /*
- * TODO before launch: deliver submissions somewhere — e.g. email the clinic
- * team, or push into the booking system / CRM. Until then, submissions are
- * validated and logged on the server only, and are NOT stored or sent.
+ * Contact enquiries are emailed to the clinic team by the contact server in
+ * server/ (see sendEnquiry). TODO before launch: deliver consultation requests
+ * too (requestConsultation only validates and logs for now).
  * Do not log personal data in production.
  */
 
@@ -73,8 +74,39 @@ export async function sendEnquiry(_prev: FormState, formData: FormData): Promise
 
   if (Object.keys(errors).length) return { status: "error", errors, values: v, key: Date.now() };
 
-  if (process.env.NODE_ENV !== "production") {
-    console.info("[contact] enquiry received:", v.subject);
+  // Hand the message to the contact server (server/), which emails it to the clinic team.
+  const failed: FormState = {
+    status: "error",
+    message: `Sorry, your message couldn't be sent just now. Please try again, or email us at ${site.contact.email}.`,
+    values: v,
+    key: Date.now(),
+  };
+  const url = process.env.CONTACT_API_URL;
+  const key = process.env.CONTACT_API_KEY;
+  if (!url || !key) {
+    console.error("[contact] CONTACT_API_URL / CONTACT_API_KEY are not set in .env.local");
+    return failed;
   }
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-contact-key": key },
+      body: JSON.stringify(v),
+      signal: AbortSignal.timeout(15000),
+      cache: "no-store",
+    });
+    if (res.status === 422) {
+      const body = (await res.json().catch(() => ({}))) as { errors?: Record<string, string> };
+      if (body.errors) return { status: "error", errors: body.errors, values: v, key: Date.now() };
+    }
+    if (!res.ok) {
+      console.error("[contact] contact server replied", res.status);
+      return failed;
+    }
+  } catch (err) {
+    console.error("[contact] contact server unreachable:", (err as Error).message);
+    return failed;
+  }
+
   return { status: "success", values: { name: v.firstName }, key: Date.now() };
 }

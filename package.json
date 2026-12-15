@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:server": "npm --prefix server run dev"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

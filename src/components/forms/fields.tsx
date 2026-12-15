@@ -247,11 +247,11 @@ export function SubmitButton({ children }: { children: ReactNode }) {
   );
 }
 
-export function FormErrorSummary({ count, dark }: { count: number; dark?: boolean }) {
-  if (!count) return null;
+export function FormErrorSummary({ count, dark, message }: { count: number; dark?: boolean; message?: string }) {
+  if (!count && !message) return null;
   return (
     <p role="alert" className={`border-l-2 pl-4 text-[14px] ${dark ? "border-[#e09a87] text-[#e09a87]" : "border-[#9a4a3a] text-[#9a4a3a]"}`}>
-      {count === 1 ? "Please correct the highlighted field." : `Please correct the ${count} highlighted fields.`}
+      {count ? (count === 1 ? "Please correct the highlighted field." : `Please correct the ${count} highlighted fields.`) : message}
     </p>
   );
 }

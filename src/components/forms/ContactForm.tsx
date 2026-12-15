@@ -47,7 +47,7 @@ export function ContactForm({ defaultSubject, defaultMessage }: Props = {}) {
 
   return (
     <form ref={formRef} key={state.key} action={action} noValidate className="space-y-7">
-      <FormErrorSummary dark count={Object.keys(e).length} />
+      <FormErrorSummary dark count={Object.keys(e).length} message={state.message} />
       <input type="hidden" name="subject" value={v.subject || defaultSubject || "general"} />
       <div className="grid gap-7 sm:grid-cols-2 sm:gap-x-6">
         <TextField dark name="firstName" label="First name" autoComplete="given-name" required defaultValue={v.firstName} error={e.firstName} />

@@ -45,6 +45,8 @@ export const contactSubjects: Option[] = [
 export type FormState = {
   status: "idle" | "error" | "success";
   errors?: Record<string, string>;
+  /** A problem with the form as a whole (e.g. the message couldn't be sent), shown above it. */
+  message?: string;
   values?: Record<string, string>;
   /** Changes on every submission so the form remounts with returned values. */
   key?: number;
